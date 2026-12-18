@@ -1,0 +1,165 @@
+# Teste da inti-blocking no SEU Blender. Nao faz parte da skill; serve para
+# conferir, numa versao ou maquina nova, que os gates continuam valendo.
+#
+#   blender -b -P testes/teste_blender.py
+#
+# Termina com "TUDO OK" ou para no primeiro assert que falhar.
+# Passou no Blender 4.4.0 e 5.3.1 (Linux, render por software).
+
+import math
+import os
+import sys
+import tempfile
+
+import bpy
+from bpy_extras.object_utils import world_to_camera_view
+from mathutils import Vector
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(AQUI, "..", "skills", "inti-blocking", "scripts")
+OUT = tempfile.mkdtemp(prefix="inti_blocking_teste_")
+g = {"__name__": "sessao"}
+for f in ("setup_cena", "paleta", "blocar", "passes", "verificar",
+          "exportar_prompt", "camera_de_ref"):
+    exec(compile(open(os.path.join(SCRIPTS, f + ".py"), encoding="utf-8").read(), f, "exec"), g)
+
+
+def nova_cena(res=(1920, 1080)):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    g["setup_cena"](resolucao=res)
+    g["chao"]()
+    g["proxy_humano"]("REF_175", referencia=True, local=(6.5, 3, 0))
+
+
+print("Blender", bpy.app.version_string, "| saida em", OUT)
+
+# 1. o verificador consegue falhar
+print(g["autoteste"]())
+
+# 2. toda cor da paleta renderiza o byte exato
+nova_cena()
+k = 0
+for cat, lista in g["PALETA"].items():
+    for j in range(len(lista)):
+        if cat == "neutro" and j < 2:
+            continue                     # chao e REF ja usaram
+        g["caixa"](f"{cat}_{j}", cat, (0.8, 0.8, 0.5 + 0.1 * j),
+                   (-5 + (k % 8) * 1.4, 1 + (k // 8) * 2.4, 0))
+        k += 1
+assert g["conferir_setup"]() == [], g["conferir_setup"]()
+cam = g["add_camera_shot"](1, 24, (0, -9, 6.0), (65, 0, 0))
+scn = bpy.context.scene
+scn.frame_start, scn.frame_end = 1, 12
+r = g["verificar_id"](g["render_still"](1, OUT, 1)[1])
+assert r["ok"], r
+vazias = [hx for hx, p in r["por_hex_pct"].items() if p == 0]
+assert not vazias, f"cores que nao apareceram: {vazias}"
+print(f"paleta: {len(r['por_hex_pct'])} cores, todas exatas no PNG")
+
+# 3. cada trava do ID, quando sabotada, reprova
+orig = g["config_pass_id"]
+for nome, fn in (
+    ("anti-aliasing", lambda: setattr(scn.display, "render_aa", "8")),
+    ("dither", lambda: setattr(scn.render, "dither_intensity", 1.0)),
+    ("AgX", lambda: setattr(scn.view_settings, "view_transform", "AgX")),
+):
+    g["config_pass_id"] = lambda fn=fn: (orig(), fn())
+    rs = g["verificar_id"](g["render_still"](1, os.path.join(OUT, "sab"), 1)[1])
+    g["config_pass_id"] = orig
+    assert not rs["ok"], f"sabotagem '{nome}' passou no verificador"
+    print(f"sabotagem {nome}: reprovada ({rs['estranhos_pct']} % fora do contrato)")
+orig()
+
+# 4. objeto sem contrato e escala a olho sao pegos
+bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, -2, 0.5))
+solto = bpy.context.active_object
+assert not g["verificar_id"](g["render_still"](1, os.path.join(OUT, "solto"), 1)[1])["ok"]
+bpy.data.objects.remove(solto, do_unlink=True)
+bpy.data.objects["hero_0"].scale = (1.2, 1, 1)
+assert any("hero_0" in p for p in g["conferir_setup"]())
+bpy.data.objects["hero_0"].scale = (1, 1, 1)
+try:
+    g["caixa"]("sem_fonte", "prop", (1, 1, 1), evidencia="medido")
+    raise SystemExit("'medido' sem fonte foi aceito")
+except ValueError:
+    assert "sem_fonte" not in bpy.data.objects
+print("objeto sem contrato, escala a olho e 'medido' sem fonte: pegos")
+
+# 5. gate de tres momentos: o hero que sai de quadro no fim reprova
+cam.keyframe_insert("rotation_euler", frame=1)
+cam.rotation_euler[2] = math.radians(-75)
+cam.keyframe_insert("rotation_euler", frame=12)
+gate = g["gate_shot"](1, OUT)
+assert not gate["ok"] and gate["frames"][1]["ok"], gate["relatorio"]
+cam2 = g["add_camera_shot"](2, 24, (0, -11, 6.0), (65, 0, 0))
+cam2.keyframe_insert("location", frame=1)
+cam2.location.y = -9
+cam2.keyframe_insert("location", frame=12)
+gate = g["gate_shot"](2, OUT)
+assert gate["ok"], gate["relatorio"]
+print("gate inicio/meio/fim: reprova o hero que sai de quadro, aprova o que fica")
+
+# 6. video sai, e o manifesto le o move e a distancia de verdade
+clay, idp = g["render_shot"](2, OUT, 1, 12)
+assert os.path.getsize(clay) > 1000 and os.path.getsize(idp) > 1000
+m = g["manifesto"](2, "teste", visiveis=["#00FF00"])
+assert "frente +2.00" in m and m.count("#") == 1, m
+assert "pan +75.0" in g["manifesto"](1, "teste"), g["manifesto"](1, "teste")
+d = g["dados_camera"](2)
+hero = bpy.data.objects[d["hero"]]
+centro = hero.matrix_world @ (sum((Vector(c) for c in hero.bound_box), Vector()) / 8)
+real = (Vector((0, -11, 6.0)) - centro).length
+assert real > 5 and abs(d["distancia_hero_m"] - real) < 0.01, (d, real)
+print("video e manifesto: ok")
+
+# 7. camera a partir de linhas: recupera uma camera conhecida
+W, H = 2400, 1350
+nova_cena((W, H))
+real = dict(lente=32.0, alt=1.7, tilt=-10.0, pan=7.0)
+cam = g["add_camera_shot"](9, real["lente"], (0.7, -4.0, real["alt"]),
+                           (90 + real["tilt"], 0, -real["pan"]))
+scn = bpy.context.scene
+scn.camera = cam
+bpy.context.view_layer.update()
+
+
+def px(p):
+    c = world_to_camera_view(scn, cam, Vector(p))
+    return (c.x * W, (1 - c.y) * H)
+
+
+def linha(a, b):
+    return (*px(a), *px(b))
+
+
+V = [linha((x, y, 0), (x, y, 2.6)) for x, y in ((-2.5, 3), (3.2, 4), (-1.0, 6))]
+A = [linha((x, 0.5, 0), (x, 7, 0)) for x in (-2.5, 1.5, 3.2)]
+X = [linha((-2.5, y, 0), (3.2, y, 0)) for y in (2, 6.5)]
+sol = g["resolver"](W, H, V, A, X)
+h = g["altura_camera"](sol, de_pe=[(*px((1.5, 5, 0)), *px((1.5, 5, 2.10)), 2.10)],
+                       no_chao=[(*px((0, 2, 0)), *px((0, 6.6, 0)), 4.6)])
+assert abs(sol["lente_mm"] - real["lente"]) < 0.3 and abs(h - real["alt"]) < 0.02, g["resumo"](sol)
+assert abs(sol["tilt_graus"] - real["tilt"]) < 0.2 and abs(sol["pan_graus"] - real["pan"]) < 0.2
+assert not sol["frouxo"] and not sol["avisos"], sol["avisos"]
+gx, gy = g["ponto_no_chao"](sol, *px((2.0, 4.0, 0)))
+assert math.hypot(gx - 1.3, gy - 8.0) < 0.03
+g["criar_camera_ref"](1, sol)
+g["caixa"]("porta", "arquitetura", (0.9, 0.05, 2.1), (1.5 - 0.7, 5 + 4.0, 0),
+           evidencia="medido", fonte="teste", tol_m=0.02)
+rc = g["conferir_ref"](1, [("topo", g["canto"]("porta", 0, 0, 1), px((1.5, 5, 2.10)))])
+assert rc["ok"], rc["relatorio"]
+bpy.data.objects["porta"].location.x += 0.5
+bpy.context.view_layer.update()
+assert not g["conferir_ref"](1, [("topo", g["canto"]("porta", 0, 0, 1), px((1.5, 5, 2.10)))])["ok"]
+# camera nivelada so com verticais + ao_longo nao tem solucao: tem de avisar
+bpy.data.objects.remove(cam, do_unlink=True)
+cam = g["add_camera_shot"](8, 35, (0.7, -4.0, 1.5), (90, 0, -12))
+scn.camera = cam
+bpy.context.view_layer.update()
+V = [linha((x, y, 0), (x, y, 2.6)) for x, y in ((-2.5, 3), (3.2, 4), (-1.0, 6))]
+A = [linha((x, 0.5, 0), (x, 7, 0)) for x in (-2.5, 1.5, 3.2)]
+assert g["resolver"](W, H, V, A)["frouxo"], "camera nivelada deveria sair como LENTE FROUXA"
+print("camera de referencia: recupera a conhecida, reprova bloco deslocado, avisa lente frouxa")
+
+print(g["evidencia_md"]().splitlines()[2])
+print("TUDO OK")
