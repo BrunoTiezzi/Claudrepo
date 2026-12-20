@@ -1,6 +1,6 @@
 # S01 — Loja (placa de locação, sem gente)
 
-**Estado:** aprovado (master wide 13b + câmera do desenho)
+**Estado:** aprovado — frames finais com a fotografia do diretor: takes 19 e 20 (`assets/S01/ref-fotografia/`)
 **Motor:** Higgsfield · Nano Banana Pro (`nano_banana_pro`) — composição por várias referências
 **Formato:** 16:9, 2K
 
@@ -92,8 +92,8 @@ filtro de difusão leve: comercial europeu contemporâneo, não catálogo.
 
 | Arquivo | Ângulo | Job | Estado |
 |---|---|---|---|
-| `assets/S01/ref-fotografia/S01_seedream_master-wide_v2.png` | CAM_S02, 18 mm | `368253ece53f` | em revisão — névoa reduzida |
-| `assets/S01/ref-fotografia/S01_seedream_camera-desenho_v3.png` | CAM_S01, 35 mm | `d56aa5e2aad4` | em revisão — balcão sai de quadro, névoa reduzida |
+| `assets/S01/ref-fotografia/S01_seedream_master-wide_v2.png` | CAM_S02, 18 mm | `368253ece53f` | **aprovado** |
+| `assets/S01/ref-fotografia/S01_seedream_camera-desenho_v3.png` | CAM_S01, 35 mm | `d56aa5e2aad4` | **aprovado** |
 
 ## Aprovados
 
@@ -133,8 +133,8 @@ Conta Higgsfield confirmada pelo diretor como a da newfactory.
 | 17 | câmera do desenho | `91ab113ea7d6` | graybox S01 com balcão longo, take 6, refs 7 e 8 | idem | recusado | copiou o enquadramento do take antigo e mostrou o início do balcão |
 | 18 | câmera do desenho | `c3411d6961b6` | graybox S01 com balcão longo, take 16, refs 7 e 8 | idem, sem o take antigo como referência | superado | balcão certo, mas névoa demais |
 
-| 19 | master wide | `368253ece53f` | take 16 | Seedream 5.5, edição: tirar quase toda a névoa, sem fachos de luz no ar | **em revisão** | `S01_seedream_master-wide_v2.png` |
-| 20 | câmera do desenho | `d56aa5e2aad4` | take 18 | idem | **em revisão** | `S01_seedream_camera-desenho_v3.png` |
+| 19 | master wide | `368253ece53f` | take 16 | Seedream 5.5, edição: tirar quase toda a névoa, sem fachos de luz no ar | **aprovado** | `S01_seedream_master-wide_v2.png` |
+| 20 | câmera do desenho | `d56aa5e2aad4` | take 18 | idem | **aprovado** | `S01_seedream_camera-desenho_v3.png` |
 
 Observação: gerar do zero a partir do clay troca a loja; editar o take aprovado preserva tudo.
 | 13a | master wide | `dcf766f61aad` | take 5, clay S02 com booths perpendiculares, ref 6 | edição: booths perpendiculares ao vidro, orientação descrita pelo que a câmera vê (painel lateral, mesa de perfil) | recusado | booths grandes demais, tampavam a parte de baixo do M |

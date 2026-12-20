@@ -1,6 +1,6 @@
 # Briefing — filme híbrido McDonald's
 
-Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**.
+Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**, já com a fotografia do diretor.
 
 | Parâmetro | Valor |
 |---|---|
