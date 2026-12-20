@@ -27,8 +27,10 @@ Arquivos em `fundo/`. Créditos: 1,5 por imagem.
 | `f00_fundo_c.png` / `_d` | `f81435c35fae` / `cfb5a02b24d1` | frame 0 + f38 B | enquadramento exato, sem braço | superados: ponta do balcão aparecia |
 | `f00_balcao_e.png` / `_f` | `eeb9f3e849fb` / `090403d528df` | f00 C | balcão prolongado para fora de quadro à direita | superados: faltavam as telas |
 | `f00_menu_g.png` / `_h` | `f4a096912aef` / `3197b81f7e6e` | f00 E + master wide aprovado | + três telas de menu acesas | superados pela nova planta |
-| `f00_figuracao_i.png` / `_j` | `80ba60de6e1c` / `b135b00fce3c` | f00 G + master wide + ref 7 | parede da janela mais longe, porta à vista, figurantes | recusados: o primeiro plano saiu do lugar |
-| `f00_figuracao_k.png` / `_l` | `90f33ca57711` / `9e64b9a3bf4f` | f00 G + f00 J | mesmo fundo, primeiro plano travado | em revisão — alinhados com G na sobreposição |
+| `f00_figuracao_i.png` / `_j` | `80ba60de6e1c` / `b135b00fce3c` | f00 G + master wide + ref 7 | parede da janela mais longe, porta à vista, figurantes | **I escolhida pelo diretor** (o saco e o funcionário saíram um pouco do lugar do plate) |
+| `f00_figuracao_k.png` / `_l` | `90f33ca57711` / `9e64b9a3bf4f` | f00 G + f00 J | mesmo fundo, primeiro plano travado | não escolhidos |
+| `f00_atendente_m.png` / `_n` | `67fb21fd1560` / `21e8de1acb0b` | f00 I + ref 9 (uniforme) | tirar um cliente, pôr atendente uniformizado nos computadores | recusados: atendente ficou do lado do cliente |
+| `f00_atendente_o.png` / `_p` | `b2a894c115ac` / `e9cb93988fe4` | f00 M + ref 9 | atendente atrás dos computadores, de frente para a cliente | em revisão |
 
 O balcão filmado termina dentro do quadro no início do plano. A extensão pintada nos frames
 precisa se manter em todos os frames do vídeo enquanto essa ponta estiver em quadro.

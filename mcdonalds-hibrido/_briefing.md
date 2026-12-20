@@ -44,7 +44,8 @@ Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**,
 
 - **Planta revista:** parede da janela (oeste) afastada 2,5 m para a porta de saída entrar no quadro
   do plano filmado. Janela, porta, janelão do M, booths e balcões de computador foram junto.
-- **Figuração:** dois clientes nos computadores de pedido, dois esperando ao fundo, um perto da porta.
+- **Figuração (no plano filmado):** uma cliente pedindo, um atendente atrás dos computadores com o uniforme
+  da ref 9 (camiseta azul-acinzentada, boné cinza, calça preta) e um figurante de avental perto da porta.
 
 ## Em aberto
 
