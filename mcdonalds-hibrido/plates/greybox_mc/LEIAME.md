@@ -30,8 +30,21 @@ Arquivos em `fundo/`. Créditos: 1,5 por imagem.
 | `f00_figuracao_i.png` / `_j` | `80ba60de6e1c` / `b135b00fce3c` | f00 G + master wide + ref 7 | parede da janela mais longe, porta à vista, figurantes | **I escolhida pelo diretor** (o saco e o funcionário saíram um pouco do lugar do plate) |
 | `f00_figuracao_k.png` / `_l` | `90f33ca57711` / `9e64b9a3bf4f` | f00 G + f00 J | mesmo fundo, primeiro plano travado | não escolhidos |
 | `f00_atendente_m.png` / `_n` | `67fb21fd1560` / `21e8de1acb0b` | f00 I + ref 9 (uniforme) | tirar um cliente, pôr atendente uniformizado nos computadores | recusados: atendente ficou do lado do cliente |
-| `f00_atendente_o.png` / `_p` | `b2a894c115ac` / `e9cb93988fe4` | f00 M + ref 9 | atendente atrás dos computadores, de frente para a cliente | **P aprovada** (primeiro frame) |
-| `f38_planta_nova_c.png` / `_d` | `ee3d4c26d0be` / `f4a5d3d36761` | f38 B + f00 P | frame do copo com a planta nova e a figuração da P | em revisão — copo, mão e braço alinhados com a B |
+| `f00_atendente_o.png` / `_p` | `b2a894c115ac` / `e9cb93988fe4` | f00 M + ref 9 | atendente atrás dos computadores, de frente para a cliente | P aprovada pelo diretor, mas **não bate** com o frame 0 filmado (vem da I) |
+| `f38_planta_nova_c.png` / `_d` | `ee3d4c26d0be` / `f4a5d3d36761` | f38 B + f00 P | frame do copo com a planta nova e a figuração da P | descartados pelo diretor (não usar frame do meio, para não impor perspectiva) |
+| `f00_alinhado_q.png` / `_r` | `2af9f0c29fdc` / `e5cd5f231bba` | f00 K + f00 P + ref 9 | fundo e figuração da P sobre o enquadramento exato do frame 0 | **em revisão** — alinhados com o frame 0 filmado |
+
+## Vídeo — teste Kling 3.0 Omni Edit
+
+- `video/kling_teste_fundo.mp4` — job `8b3f67bda767`, 6 créditos. Fonte: o plate + a P como referência.
+- Resultado: fundo trocado o plano inteiro, a loja se mantém coerente com o movimento, a ação
+  (saco, mãos, copo) preservada.
+- Problemas: a ponta do balcão continua aparecendo no início (o Kling não prolongou o balcão);
+  saiu com 81 frames (3,375 s), 3 a menos que o plate; usou a P, que não está alinhada.
+
+## SwitchX
+
+Entradas em `switchx/` — ver `switchx/LEIAME.md`.
 
 O balcão filmado termina dentro do quadro no início do plano. A extensão pintada nos frames
 precisa se manter em todos os frames do vídeo enquanto essa ponta estiver em quadro.
