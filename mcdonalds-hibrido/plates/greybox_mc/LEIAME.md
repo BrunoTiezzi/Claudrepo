@@ -1,0 +1,37 @@
+# Plate greybox_mc — balcão filmado no estúdio
+
+- Arquivo: `greybox_mc.mp4` (enviado pelo diretor), 1920×1080, 24 fps, 84 frames, 3,5 s, H.264 + áudio AAC.
+- Plano contínuo, sem corte. Câmera baixa, à altura do balcão, avança ao longo dele e desliza para a direita.
+- Ação: saco com o M sobre o balcão, funcionário de costas atrás dele. Uma mão tira o saco (0,3–1,2 s),
+  a mão do funcionário põe um copo de bebida laranja no balcão (1,0–2,0 s), a mão do cliente
+  pega o copo e leva em direção à câmera (2,5–3,5 s).
+- Fundo a substituir: parede cinza-azulada do estúdio e o quadrado branco (fonte de luz).
+- Fica: balcão real (madeira + tampo branco), saco, funcionário, mãos, copo.
+- Frames-chave para o teste de fundo: `key_01.png` (frame 0, wide) e `key_02.png` (frame 60, close do copo).
+
+## Conflito com o blocking
+
+O balcão real tem cerca de 2 m e a ponta dele aparece nos primeiros frames. O balcão hero do blocking
+foi alongado para 4 m a pedido do diretor. Neste plano vale o balcão filmado; o fundo não pode
+prolongá-lo.
+
+## Fundo novo — frames de teste (Seedream 5.5)
+
+Arquivos em `fundo/`. Créditos: 1,5 por imagem.
+
+| Arquivo | Job | Base | O que pede | Estado |
+|---|---|---|---|---|
+| `f38_fundo_a.png` | `47f3fdd95324` | frame 38 + loja aprovada + refs 7 e 8 | fundo da loja + fotografia | recusado |
+| `f38_fundo_b.png` | `142a2a3f2e15` | idem | idem | **aprovado** pelo diretor (referência de look) |
+| `f00_fundo_a.png` / `_b` | `2e576f26f799` / `d19257cc2803` | frame 0 + f38 B | mesmo fundo no primeiro frame | recusados: enquadramento mais fechado e braço inventado |
+| `f00_fundo_c.png` / `_d` | `f81435c35fae` / `cfb5a02b24d1` | frame 0 + f38 B | enquadramento exato, sem braço | superados: ponta do balcão aparecia |
+| `f00_balcao_e.png` / `_f` | `eeb9f3e849fb` / `090403d528df` | f00 C | balcão prolongado para fora de quadro à direita | superados: faltavam as telas |
+| `f00_menu_g.png` / `_h` | `f4a096912aef` / `3197b81f7e6e` | f00 E + master wide aprovado | + três telas de menu acesas | em revisão |
+
+O balcão filmado termina dentro do quadro no início do plano. A extensão pintada nos frames
+precisa se manter em todos os frames do vídeo enquanto essa ponta estiver em quadro.
+
+## Vídeo inteiro — orçamento (Higgsfield, 3,5 s)
+
+- Kling 3.0 Omni Edit (`kling_video_edit`, pro): 6 créditos.
+- Seedance 2.5 video edit (1080p, bitrate alto, sem áudio): 80 créditos.
