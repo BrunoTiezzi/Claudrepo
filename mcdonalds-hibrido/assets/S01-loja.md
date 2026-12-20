@@ -79,15 +79,21 @@ composição por `35mm, camera 1.22 m high`. O resto do prompt fica idêntico.
 O prompt acima já descreve esse estado final, para uma geração do zero. Os takes abaixo
 chegaram nele por edição sucessiva do take 1.
 
-## Referência de fotografia refinada (graybox + loja aprovada)
+## Referência de fotografia refinada — Seedream 5.5
 
-| Arquivo | Ângulo | Job | Observação |
+Graybox com o balcão hero alongado + loja aprovada (materiais) + referência de fotografia do
+diretor (`refs/ref7-fotografia-mesa.webp`, `refs/ref8-fotografia-close.webp`).
+
+**Leitura da referência de fotografia:** luz de dia quente e suave entrando pelas janelas,
+contraste baixo com sombras levantadas, um pouco de névoa no ar, halation nas áreas claras.
+Lente esférica com pouca profundidade de campo e bokeh redondo. Paleta âmbar e mel na pele e
+na madeira, verde-azulado nas sombras e no figurino, acentos de vermelho. Grão fino de 35 mm e
+filtro de difusão leve: comercial europeu contemporâneo, não catálogo.
+
+| Arquivo | Ângulo | Job | Estado |
 |---|---|---|---|
-| `assets/S01/ref-fotografia/S01_ref_master-wide.png` | CAM_S02 | `518cb1d14f50` | Vision3 250D, key de janela, Greig Fraser — feito antes de alongar o balcão |
-| `assets/S01/ref-fotografia/S01_ref_camera-desenho.png` | CAM_S01 | `c57a95b176bf` | idem — feito antes de alongar o balcão |
-
-Estes dois ficam como primeira leitura. O balcão hero foi alongado depois deles; a próxima
-versão sai em Seedream 5.5 com a referência de fotografia do diretor.
+| `assets/S01/ref-fotografia/S01_seedream_master-wide.png` | CAM_S02, 18 mm | `ae6b94f6976d` | em revisão |
+| `assets/S01/ref-fotografia/S01_seedream_camera-desenho_v2.png` | CAM_S01, 35 mm | `c3411d6961b6` | em revisão — balcão sai de quadro |
 
 ## Aprovados
 
@@ -101,7 +107,7 @@ pelo job listado no log.
 
 ## Log de takes
 
-Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 30 no total.
+Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada (Seedream 5.5: 1,5) — 34,5 no total.
 Conta Higgsfield confirmada pelo diretor como a da newfactory.
 
 | # | Ângulo | Job | Entrada | O que pede | Estado | Justificativa |
@@ -120,6 +126,12 @@ Conta Higgsfield confirmada pelo diretor como a da newfactory.
 | 10 | master wide | `4ad2d0a9e2b9` | clay S02 com sofá corrido, take 5, ref 5 | geração do zero a partir do clay: sofá de costas para o vidro | recusado | o diretor esclareceu que queria booths como na ref 6, não sofá corrido |
 | 11 | master wide | `2394e7de164d` | clay S02 com booths, take 5, ref 6 | geração do zero a partir do clay com booths | recusado | o modelo trocou a loja inteira (outra sala, texto legível no menu, sem os balcões) |
 | 12 | master wide | `dcc5f09c2a02` | take 5, ref 6 | edição: mureta no vidro + 2 booths perpendiculares ao vidro, costas com costas | recusado | os bancos saíram paralelos ao vidro; o diretor quer perpendiculares, como no blocking |
+
+| 14 | master wide | `518cb1d14f50` | graybox S02 + loja aprovada | primeira leitura de fotografia (Nano Banana Pro, Vision3 250D) | superado | feito antes de alongar o balcão |
+| 15 | câmera do desenho | `c57a95b176bf` | graybox S01 + takes aprovados | idem | superado | idem |
+| 16 | master wide | `ae6b94f6976d` | graybox S02 com balcão longo, take 13b, refs 7 e 8 | Seedream 5.5 com a fotografia do diretor | **em revisão** | `S01_seedream_master-wide.png` |
+| 17 | câmera do desenho | `91ab113ea7d6` | graybox S01 com balcão longo, take 6, refs 7 e 8 | idem | recusado | copiou o enquadramento do take antigo e mostrou o início do balcão |
+| 18 | câmera do desenho | `c3411d6961b6` | graybox S01 com balcão longo, take 16, refs 7 e 8 | idem, sem o take antigo como referência | **em revisão** | balcão atravessa o primeiro plano e sai de quadro — `S01_seedream_camera-desenho_v2.png` |
 
 Observação: gerar do zero a partir do clay troca a loja; editar o take aprovado preserva tudo.
 | 13a | master wide | `dcf766f61aad` | take 5, clay S02 com booths perpendiculares, ref 6 | edição: booths perpendiculares ao vidro, orientação descrita pelo que a câmera vê (painel lateral, mesa de perfil) | recusado | booths grandes demais, tampavam a parte de baixo do M |
