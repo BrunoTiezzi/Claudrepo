@@ -32,14 +32,15 @@ Estado: **aberto** (roteiro ainda não recebido).
 - **Sem armários nem pia** na parede de menu: só as telas sobre o tijolo preto.
 - **Sem fita de LED** no balcão hero (e, por consistência, nos de computador).
 - O **M é adesivo** no vidro do janelão, não objeto 3D.
-- **Mesas e cadeiras** (ref 1) perto do janelão do M.
+- **Booths junto ao janelão do M**, como na ref 6: mureta de madeira ao longo do vidro e
+  booths caramelo perpendiculares a ele, cada mesa entre dois bancos de encosto alto.
 - Geração no **Higgsfield pelo conector**, conta confirmada pelo diretor como a da newfactory.
 
 ## Em aberto
 
-- Disposição das mesas: paralelas ao vidro (blocking) ou avançando para o salão (take 7).
+- Os booths do take 12 **não bateram** com a ref 6, segundo o diretor. Falta saber o quê.
 
-- Sofás booth, vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram
-  da planta. Voltam se o diretor pedir.
+- Vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram da planta.
+  Voltam se o diretor pedir.
 - Câmera do desenho (`CAM_S01`) posta a 1,22 m de altura com 35 mm Super 35, por estimativa.
   Trocar pelos números reais da filmagem.

@@ -72,7 +72,9 @@ composição por `35mm, camera 1.22 m high`. O resto do prompt fica idêntico.
   de computador (a ref 2 não tem). Volta se o diretor quiser.
 - **Sem armários nem pia** na parede de menu: tijolo preto até o chão, só com as telas.
 - O **M é adesivo** aplicado no vidro, não objeto 3D.
-- **Mesas e cadeiras** (mobiliário da ref 1) perto do janelão do M.
+- **Booths junto ao janelão do M**, como em `refs/ref6-booths-janela.png`: mureta de madeira
+  ao longo do vidro e booths caramelo perpendiculares a ele, cada mesa entre dois bancos de
+  encosto alto. O M continua visível no vidro por cima dos encostos.
 
 O prompt acima já descreve esse estado final, para uma geração do zero. Os takes abaixo
 chegaram nele por edição sucessiva do take 1.
@@ -81,13 +83,16 @@ chegaram nele por edição sucessiva do take 1.
 
 | Arquivo | Ângulo | Conteúdo |
 |---|---|---|
-| `assets/S01/S01_master-wide_take4.png` | CAM_S02, 18 mm | estado atual: M adesivado + mesas e cadeiras |
-| `assets/S01/S01_master-wide_take3.png` | CAM_S02, 18 mm | igual, sem as mesas |
+| `assets/S01/S01_master-wide_take9.png` | CAM_S02, 18 mm | booths junto ao vidro — **recusado pelo diretor**, motivo pendente |
+| `assets/S01/S01_master-wide_take3.png` | CAM_S02, 18 mm | igual, sem os booths |
 | `assets/S01/S01_camera-desenho_take3.png` | CAM_S01, 35 mm | câmera do desenho, ao longo dos balcões |
+
+Os arquivos dos takes intermediários foram apagados da pasta; continuam na conta Higgsfield
+pelo job listado no log.
 
 ## Log de takes
 
-Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 14 no total.
+Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 22 no total.
 Conta Higgsfield confirmada pelo diretor como a da newfactory.
 
 | # | Ângulo | Job | Entrada | O que pede | Estado | Justificativa |
@@ -99,6 +104,16 @@ Conta Higgsfield confirmada pelo diretor como a da newfactory.
 | 5 | master wide | `94cedc02fe2b` | take 3, ref 1 | edição: arcos viram adesivo plano no vidro | em revisão | `S01_master-wide_take3.png` |
 | 6 | câmera do desenho | `d502e69abb06` | take 4 | edição: tirar LED dos balcões de computador | em revisão | `S01_camera-desenho_take3.png` |
 | 7 | master wide | `bfe00c1d6ad3` | take 5, ref 1 | edição: fileira de 4 mesas de 2 lugares junto ao vidro do M | em revisão | `S01_master-wide_take4.png` |
+
+| 8 | master wide | `638070af1143` | take 5, clay S02 com sofá, ref 5 | edição: sofá corrido encostado no vidro, mesas na frente, cadeira do lado do salão | em revisão | mobiliário certo, mas o sofá saiu perpendicular ao vidro — `S01_master-wide_take5.png` |
+| 9 | master wide | `12e251ffd925` | take 5, ref 5 | mesma edição, orientação descrita pelo quadro (da esquerda para a direita, logo abaixo do M) | em revisão | saiu perpendicular de novo — `S01_master-wide_take6.png` |
+
+| 10 | master wide | `4ad2d0a9e2b9` | clay S02 com sofá corrido, take 5, ref 5 | geração do zero a partir do clay: sofá de costas para o vidro | recusado | o diretor esclareceu que queria booths como na ref 6, não sofá corrido |
+| 11 | master wide | `2394e7de164d` | clay S02 com booths, take 5, ref 6 | geração do zero a partir do clay com booths | recusado | o modelo trocou a loja inteira (outra sala, texto legível no menu, sem os balcões) |
+| 12 | master wide | `dcc5f09c2a02` | take 5, ref 6 | edição: mureta no vidro + 2 booths perpendiculares ao vidro, costas com costas | recusado | o diretor disse que não bateu com a ref 6; o motivo ainda não foi dito. `S01_master-wide_take9.png` |
+
+Observação: gerar do zero a partir do clay troca a loja; editar o take aprovado preserva tudo.
+Para os próximos ajustes deste asset, editar o take 5 (`94cedc02fe2b`), a última base aprovada sem mobiliário.
 
 Observações do take 7: a fileira de mesas saiu **perpendicular** ao vidro, avançando para o
 salão, e não paralela a ele como está no blocking; e o enquadramento fechou um pouco em

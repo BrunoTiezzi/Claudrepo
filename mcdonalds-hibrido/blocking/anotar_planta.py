@@ -35,7 +35,7 @@ lab(0.3, 3.15, "parede de menu: só as telas, sem bancada — ref 2", (0, 255, 2
 lab(0.3, -0.6, "BALCÕES COMPUTADOR · PEDIDO — ref 2", (110, 170, 255))
 lab(3.3, 1.25, "BALCÃO HERO · RETIRADA — ref 3", (0, 255, 0))
 lab(2.2, 2.2, "lado da equipe", (200, 200, 200), fs); lab(2.2, -2.3, "lado do cliente (salão)", (200, 200, 200), fs)
-lab(2.6, -5.4, "mesas e cadeiras — ref 1", (140, 140, 255), fs)
+lab(2.4, -5.4, "booths + mureta junto ao vidro — ref 6", (140, 140, 255), fs)
 lab(6.75, 0.55, "copo", (0, 204, 68), fs)
 lab(10.9, -0.2, "CAM_S01 · 35mm", (255, 255, 255)); lab(10.9, -0.65, "câmera do desenho", (255, 255, 255), fs)
 lab(10.9, -1.6, "CAM_S02 · 18mm · master wide", (255, 120, 220), fs)

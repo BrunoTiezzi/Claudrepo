@@ -121,13 +121,22 @@ composto("telas_menu", "prop", [(1.7 + i * 0.8, YN - 0.04, 1.15, 0.78, 0.08, 1.5
          ref_slot="@img2")
 # sem bancada de fundo: o diretor tirou os armarios e a pia; a parede de menu desce ate o chao
 
-mesas = []                                        # mesas de 2 lugares junto ao janelao do M (ref 1)
-for i in range(4):
-    my = MY0 + 0.75 + i * 1.0
-    mesas += [(1.35, my, 0.72, 0.70, 0.70, 0.04), (1.35, my, 0.0, 0.08, 0.08, 0.72),        # tampo + pe central
-              (0.72, my, 0.0, 0.42, 0.42, 0.45), (0.53, my, 0.45, 0.04, 0.42, 0.40),         # cadeira oeste
-              (1.98, my, 0.0, 0.42, 0.42, 0.45), (2.17, my, 0.45, 0.04, 0.42, 0.40)]         # cadeira leste
-composto("mesas_cadeiras", "prop", mesas, ref_slot="@img1")
+# booths como na ref 6: mureta de madeira ao longo do vidro do M e booths perpendiculares a ele,
+# cada mesa entre dois bancos de encosto alto (bancos costas com costas entre booths)
+BX0, BL = 0.12, 1.45                              # booth comeca na mureta e avanca 1,45 m para o salao
+bx = BX0 + BL / 2
+mesas = [(0.07, (MY0 + MY1) / 2, 0.0, 0.10, MY1 - MY0, 0.90)]         # mureta de madeira junto ao vidro
+y = MY0 + 0.35
+for i in range(2):
+    for lado in (0, 1):                           # banco sul / banco norte do booth
+        by = y if lado == 0 else y + 0.55 + 0.80
+        encosto = by + (0.0 if lado == 0 else 0.55 - 0.10)
+        mesas += [(bx, by + 0.275, 0.0, BL, 0.55, 0.45),               # assento
+                  (bx, encosto + 0.05, 0.0, BL, 0.10, 1.15)]           # encosto alto
+    mesas += [(bx - 0.05, y + 0.55 + 0.40, 0.72, BL - 0.25, 0.70, 0.04),   # tampo
+              (bx - 0.05, y + 0.55 + 0.40, 0.0, 0.08, 0.08, 0.72)]         # pe central
+    y += 0.55 + 0.80 + 0.55
+composto("booths", "prop", mesas, ref_slot="@img1")
 
 # ---------- arquitetura ----------
 composto("parede_tijolo_preto", "arquitetura", [
