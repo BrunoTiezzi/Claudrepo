@@ -5,7 +5,7 @@ String de look: **pendente** (sai do `_mood.md`, etapa 3).
 ## Cenários (S)
 | ID | Descrição | Blocking | Prompt EN | URL | Estado |
 |---|---|---|---|---|---|
-| S01 | Loja. Parede oeste: janela fosca, porta de saída, janelão com M adesivado e booths caramelo junto ao vidro. Linha de balcões: computador (pedido) + hero do estúdio (retirada), sem LED. Parede norte: só as telas de menu | `blocking/loja_S01.blend` · `CAM_S01` câmera do desenho · `CAM_S02` master wide · `CAM_S03` ângulo do frame de estúdio | `assets/S01-loja.md` | `assets/S01/` · jobs Higgsfield `dcc5f09c2a02` (master wide) e `d502e69abb06` (câmera do desenho) | booths recusados pelo diretor; resto da loja aprovado para seguir |
+| S01 | Loja. Parede oeste: janela fosca, porta de saída, janelão com M adesivado e booths caramelo junto ao vidro. Linha de balcões: computador (pedido) + hero do estúdio (retirada), sem LED. Parede norte: só as telas de menu | `blocking/loja_S01.blend` · `CAM_S01` câmera do desenho · `CAM_S02` master wide · `CAM_S03` ângulo do frame de estúdio | `assets/S01-loja.md` | `assets/S01/` · jobs Higgsfield `dcf766f61aad` / `508c62d25fca` (master wide) e `d502e69abb06` (câmera do desenho) | booths em revisão (2 variações); resto da loja aprovado para seguir |
 
 ## Referências recebidas
 | Arquivo | O que é |

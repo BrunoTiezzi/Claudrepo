@@ -83,7 +83,8 @@ chegaram nele por edição sucessiva do take 1.
 
 | Arquivo | Ângulo | Conteúdo |
 |---|---|---|
-| `assets/S01/S01_master-wide_take9.png` | CAM_S02, 18 mm | booths junto ao vidro — **recusado pelo diretor**, motivo pendente |
+| `assets/S01/S01_master-wide_take10a.png` | CAM_S02, 18 mm | booths perpendiculares ao vidro, maiores e mais perto da câmera |
+| `assets/S01/S01_master-wide_take10b.png` | CAM_S02, 18 mm | booths perpendiculares ao vidro, menores e junto ao vidro, M inteiro visível |
 | `assets/S01/S01_master-wide_take3.png` | CAM_S02, 18 mm | igual, sem os booths |
 | `assets/S01/S01_camera-desenho_take3.png` | CAM_S01, 35 mm | câmera do desenho, ao longo dos balcões |
 
@@ -92,7 +93,7 @@ pelo job listado no log.
 
 ## Log de takes
 
-Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 22 no total.
+Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 26 no total.
 Conta Higgsfield confirmada pelo diretor como a da newfactory.
 
 | # | Ângulo | Job | Entrada | O que pede | Estado | Justificativa |
@@ -110,10 +111,14 @@ Conta Higgsfield confirmada pelo diretor como a da newfactory.
 
 | 10 | master wide | `4ad2d0a9e2b9` | clay S02 com sofá corrido, take 5, ref 5 | geração do zero a partir do clay: sofá de costas para o vidro | recusado | o diretor esclareceu que queria booths como na ref 6, não sofá corrido |
 | 11 | master wide | `2394e7de164d` | clay S02 com booths, take 5, ref 6 | geração do zero a partir do clay com booths | recusado | o modelo trocou a loja inteira (outra sala, texto legível no menu, sem os balcões) |
-| 12 | master wide | `dcc5f09c2a02` | take 5, ref 6 | edição: mureta no vidro + 2 booths perpendiculares ao vidro, costas com costas | recusado | o diretor disse que não bateu com a ref 6; o motivo ainda não foi dito. `S01_master-wide_take9.png` |
+| 12 | master wide | `dcc5f09c2a02` | take 5, ref 6 | edição: mureta no vidro + 2 booths perpendiculares ao vidro, costas com costas | recusado | os bancos saíram paralelos ao vidro; o diretor quer perpendiculares, como no blocking |
 
 Observação: gerar do zero a partir do clay troca a loja; editar o take aprovado preserva tudo.
-Para os próximos ajustes deste asset, editar o take 5 (`94cedc02fe2b`), a última base aprovada sem mobiliário.
+| 13a | master wide | `dcf766f61aad` | take 5, clay S02 com booths perpendiculares, ref 6 | edição: booths perpendiculares ao vidro, orientação descrita pelo que a câmera vê (painel lateral, mesa de perfil) | em revisão | `S01_master-wide_take10a.png` |
+| 13b | master wide | `508c62d25fca` | idem (segunda variação) | idem | em revisão | `S01_master-wide_take10b.png` |
+
+Para os próximos ajustes deste asset, editar o take 5 (`94cedc02fe2b`), a última base aprovada
+sem mobiliário, com o clay de booths como guia de posição.
 
 Observações do take 7: a fileira de mesas saiu **perpendicular** ao vidro, avançando para o
 salão, e não paralela a ele como está no blocking; e o enquadramento fechou um pouco em

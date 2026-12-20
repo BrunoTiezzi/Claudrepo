@@ -38,7 +38,8 @@ Estado: **aberto** (roteiro ainda não recebido).
 
 ## Em aberto
 
-- Os booths do take 12 **não bateram** com a ref 6, segundo o diretor. Falta saber o quê.
+- Booths **perpendiculares ao vidro**, como no blocking aprovado pelo diretor. Escolher entre
+  as variações 13a e 13b.
 
 - Vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram da planta.
   Voltam se o diretor pedir.
