@@ -26,7 +26,9 @@ def caixa(cx_, cy_, z0, dx, dy, dz):
 F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
 vs, fs = [], []
 L = 2.85                                   # comprimento do balcao real, resolvido em solve_cam.py
-XC = 4.85 + L / 2
+LEXT = float(os.environ.get('LEXT', '0'))  # prolongamento pintado na ponta proxima (diretor: nao ver o inicio)
+XC = 4.85 + (L + LEXT) / 2
+L = L + LEXT
 for c in [(XC, 0.10, 0.0, L - 0.1, 0.60, 1.00), (XC, 0.10, 1.00, L, 0.70, 0.05), (XC, -0.425, 0.0, L - 0.1, 0.45, 0.68), (XC, -0.425, 0.68, L - 0.05, 0.50, 0.04)]:
     b = len(vs); vs += caixa(*c); fs += [tuple(b + i for i in f) for f in F]
 me.from_pydata(vs, [], fs); me.update()

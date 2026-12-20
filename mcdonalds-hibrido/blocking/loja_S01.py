@@ -90,7 +90,7 @@ JY0, JY1, JZ0, JZ1 = 0.3, 1.9, 0.9, 2.6      # janela fosca (ref 2), logo ao nor
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
 YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu ganha um vao de passagem)
-KX0, KX1, KZ0, KZ = 3.6, 7.6, 1.0, 2.3       # vao emoldurado da cozinha (ref 10): x 3,6 a 7,6, de 1,0 a 2,3 m de altura
+KX0, KX1, KZ0, KZ = 3.6, 7.6, 0.0, 2.3       # vao da cozinha aberto ate o chao (diretor: sem bancada de metal), x 3,6 a 7,6, ate 2,3 m
 W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
 
 # ---------- neutros ----------
@@ -157,7 +157,6 @@ composto("parede_tijolo_preto", "arquitetura", [
     (-0.1, (YS + MY0) / 2, 0.0, 0.2, MY0 - YS, PE),                      # ao sul do janelao
     ((W + KX0) / 2 - 0.1 - W, YN + 0.1, 0.0, KX0 - W + 0.2, 0.2, PE),    # parede norte, a esquerda do vao (com as telas)
     ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
-    ((KX0 + KX1) / 2 - W, YN + 0.1, 0.0, KX1 - KX0, 0.2, KZ0),          # parede sob o vao (peitoril a 1,0 m)
     ((KX1 + XE) / 2 + 0.1 - W, YN + 0.1, 0.0, XE - KX1 + 0.2, 0.2, PE), # parede norte, a direita do vao
     (1.0 - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                     # cozinha: parede oeste
     ((1.0 + XE) / 2 - W, YK + 0.1, 0.0, XE - 1.0 + 0.2, 0.2, PE),        # cozinha: parede do fundo
@@ -190,10 +189,7 @@ for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
     bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
 
 # ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
-coz = [((KX0 + KX1) / 2, YN + 0.35, 0.0, KX1 - KX0, 0.5, 1.0),           # bancada inox da cozinha encostada no peitoril
-       ((KX0 + KX1) / 2, YN + 0.35, 1.55, KX1 - KX0, 0.4, 0.04),         # prateleira aquecida com lampadas no vao
-       ((KX0 + KX1) / 2, YN - 0.30, 0.0, KX1 - KX0, 0.5, 0.92),          # bancada de apoio do lado da equipe, sob o vao
-       (5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
+coz = [(5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
        (5.6, YK - 0.45, 0.0, 7.0, 0.8, 0.92),                            # linha quente encostada no fundo
        (5.6, YK - 0.5, 2.0, 7.0, 1.0, 0.6)]                              # coifa sobre a linha quente
 composto("cozinha", "prop", coz, ref_slot="@img2")

@@ -110,3 +110,10 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 | `fundo/f00_cozinha_a.png` | `9c84b62a7a81` | frame 0 + clay/ID casados + Q + master wide + ref 9 | fundo pela geografia real, cozinha atrás | recusado: apagou o funcionário |
 | `fundo/f00_cozinha_b.png` | `c659e684313a` | idem | idem | alinhado; ponta do balcão ainda aparece |
 | `fundo/f00_cozinha_c.png` / `_d` | `122a4360871b` / `f1dd32ac81fa` | cozinha B | balcão prolongado até sair de quadro | **em revisão** — alinhados com o frame 0 |
+
+## Frame inicial — cozinha aberta + balcão contínuo + tela M / luminárias (20/12)
+- Blocking: cozinha aberta até o chão, sem bancada inox; balcão hero estendido (LEXT 2.5) — `blocking/renders/PLATE_f0_completo_CLAY/ID.png` (Higgsfield ff91dbb2 / 90e22a78).
+- Refs novas do diretor: `refs/ref12-tela-M.png` (b6e56278), `refs/ref13-luminaria-telas.png` (411a35c6).
+- E1/E2 (Seedream 5.5, base c659e684): cozinha aberta + pendentes amarelos + tela inclinada + tela M — jobs 413f257b / 139a123c. Balcão ainda terminava em quadro.
+- F1/F2 (Seedream 5.5, sobre E1/E2): balcão hero sai de quadro à direita — jobs f292bdd4 / 4617ee24. Overlay com frame 0 alinhado (`f00_cozinha_f_overlay.jpg`).
+- Atenção vídeo: no plate o balcão real termina em quadro; o video_edit precisa pintar a continuação por cima da quina real.
