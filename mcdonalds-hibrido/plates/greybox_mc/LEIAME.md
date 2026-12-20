@@ -119,3 +119,11 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - Atenção vídeo: no plate o balcão real termina em quadro; o video_edit precisa pintar a continuação por cima da quina real.
 - G1/G2 (sobre F1/F2): sem luminárias amarelas, telas de sanduíche viram o LED azul com o M (ref12), luz/cor pela `refs/ref14-fotografia-loja-caixa.webp` (ca5ff11e) — jobs 2a7a2d6c / 6e41a75f. O sol da janela ficou fraco.
 - H1/H2 (sobre G1/G2): sol quente da janela de volta + saturação/cores da ref14 — jobs 3d7b01db / 8ff8080e. Overlay alinhado (`fundo/f00_cozinha_h_overlay.jpg`).
+
+## Vídeo — Seedance 2.6 video_edit com H1 (20/12)
+- 1ª tentativa (job d31e82a0) com H1 como referência: recusada pela moderação ("pode conter pessoa real", o homem do frame).
+- Plate limpo sem o homem e o saco: `fundo/f00_cozinha_h1_limpo.png` (job 43f0cf98) — usado como referência.
+- 2ª tentativa (job 08ec3c96, 1080p, bitrate alto, sem áudio): `video/seedance26_H1_fundo.mp4`, 97 frames / 4,04 s.
+- O modelo esticou o tempo de forma uniforme (≈1,155×). Conformado para 84 frames / 3,5 s: `video/seedance26_H1_fundo_84f.mp4`. Overlay frame a frame com o plate bate (mão, copo, balcão) nos frames 28, 56 e 83.
+- Problemas: a quina final do balcão hero ainda aparece nos primeiros ~20 frames (antes da câmera entrar); no frame 0 o saco está ~15 px à esquerda do filmado. O primeiro plano (mão, copo, homem) é regerado pelo modelo, não são os pixels do plate.
+- SwitchX atualizado para H1: `switchx/primeiro_frame_H1.png` + `switchx/locacao_sem_primeiro_plano_H1.png`; Q/R antigos em `switchx/_antigo_Q_R/`.
