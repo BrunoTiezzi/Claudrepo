@@ -100,10 +100,12 @@ proxy_humano("proxy_ref_175", 1.75, (5.6, 1.4, 0), referencia=True)
 
 # ---------- hero: balcao do estudio (ref 3), dois niveis ----------
 composto("balcao_hero_estudio", "hero", [
-    (5.9, 0.10, 0.0, 2.00, 0.60, 1.00),          # corpo alto, frente em madeira (~2 m, medido no frame)
-    (5.9, 0.10, 1.00, 2.10, 0.70, 0.05),         # tampo branco alto
-    (5.9, -0.425, 0.0, 2.00, 0.45, 0.68),        # degrau baixo, lado do cliente (retirada)
-    (5.9, -0.425, 0.68, 2.05, 0.50, 0.04),
+    # alongado a pedido do diretor: a ponta leste passa para tras da CAM_S01 (x = 8,4),
+    # para o balcao atravessar o primeiro plano sem mostrar o inicio. Ponta oeste mantida em x = 4,9.
+    (6.85, 0.10, 0.0, 3.90, 0.60, 1.00),         # corpo alto, frente em madeira
+    (6.85, 0.10, 1.00, 4.00, 0.70, 0.05),        # tampo branco alto
+    (6.85, -0.425, 0.0, 3.90, 0.45, 0.68),       # degrau baixo, lado do cliente (retirada)
+    (6.85, -0.425, 0.68, 3.95, 0.50, 0.04),
 ], ref_slot="@img3")
 copo, _ = composto("copo_ref", "hero", [(6.45, 0.15, 1.05, 0.09, 0.09, 0.17)])   # so validacao de escala
 

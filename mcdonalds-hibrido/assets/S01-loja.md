@@ -1,6 +1,6 @@
 # S01 — Loja (placa de locação, sem gente)
 
-**Estado:** gerado — aguardando aprovação do diretor
+**Estado:** aprovado (master wide 13b + câmera do desenho)
 **Motor:** Higgsfield · Nano Banana Pro (`nano_banana_pro`) — composição por várias referências
 **Formato:** 16:9, 2K
 
@@ -79,21 +79,29 @@ composição por `35mm, camera 1.22 m high`. O resto do prompt fica idêntico.
 O prompt acima já descreve esse estado final, para uma geração do zero. Os takes abaixo
 chegaram nele por edição sucessiva do take 1.
 
-## Aprovados para revisão
+## Referência de fotografia refinada (graybox + loja aprovada)
 
-| Arquivo | Ângulo | Conteúdo |
-|---|---|---|
-| `assets/S01/S01_master-wide_take10a.png` | CAM_S02, 18 mm | booths perpendiculares ao vidro, maiores e mais perto da câmera |
-| `assets/S01/S01_master-wide_take10b.png` | CAM_S02, 18 mm | booths perpendiculares ao vidro, menores e junto ao vidro, M inteiro visível |
-| `assets/S01/S01_master-wide_take3.png` | CAM_S02, 18 mm | igual, sem os booths |
-| `assets/S01/S01_camera-desenho_take3.png` | CAM_S01, 35 mm | câmera do desenho, ao longo dos balcões |
+| Arquivo | Ângulo | Job | Observação |
+|---|---|---|---|
+| `assets/S01/ref-fotografia/S01_ref_master-wide.png` | CAM_S02 | `518cb1d14f50` | Vision3 250D, key de janela, Greig Fraser — feito antes de alongar o balcão |
+| `assets/S01/ref-fotografia/S01_ref_camera-desenho.png` | CAM_S01 | `c57a95b176bf` | idem — feito antes de alongar o balcão |
+
+Estes dois ficam como primeira leitura. O balcão hero foi alongado depois deles; a próxima
+versão sai em Seedream 5.5 com a referência de fotografia do diretor.
+
+## Aprovados
+
+| Arquivo | Ângulo | Job | Conteúdo |
+|---|---|---|---|
+| `assets/S01/S01_master-wide_take10b.png` | CAM_S02, 18 mm | `508c62d25fca` | **aprovado**: M adesivado, booths perpendiculares ao vidro, sem LED, sem armários |
+| `assets/S01/S01_camera-desenho_take3.png` | CAM_S01, 35 mm | `d502e69abb06` | **aprovado**: câmera do desenho, ao longo dos balcões (o M e os booths ficam fora do quadro) |
 
 Os arquivos dos takes intermediários foram apagados da pasta; continuam na conta Higgsfield
 pelo job listado no log.
 
 ## Log de takes
 
-Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 26 no total.
+Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 30 no total.
 Conta Higgsfield confirmada pelo diretor como a da newfactory.
 
 | # | Ângulo | Job | Entrada | O que pede | Estado | Justificativa |
@@ -114,8 +122,8 @@ Conta Higgsfield confirmada pelo diretor como a da newfactory.
 | 12 | master wide | `dcc5f09c2a02` | take 5, ref 6 | edição: mureta no vidro + 2 booths perpendiculares ao vidro, costas com costas | recusado | os bancos saíram paralelos ao vidro; o diretor quer perpendiculares, como no blocking |
 
 Observação: gerar do zero a partir do clay troca a loja; editar o take aprovado preserva tudo.
-| 13a | master wide | `dcf766f61aad` | take 5, clay S02 com booths perpendiculares, ref 6 | edição: booths perpendiculares ao vidro, orientação descrita pelo que a câmera vê (painel lateral, mesa de perfil) | em revisão | `S01_master-wide_take10a.png` |
-| 13b | master wide | `508c62d25fca` | idem (segunda variação) | idem | em revisão | `S01_master-wide_take10b.png` |
+| 13a | master wide | `dcf766f61aad` | take 5, clay S02 com booths perpendiculares, ref 6 | edição: booths perpendiculares ao vidro, orientação descrita pelo que a câmera vê (painel lateral, mesa de perfil) | recusado | booths grandes demais, tampavam a parte de baixo do M |
+| 13b | master wide | `508c62d25fca` | idem (segunda variação) | idem | **aprovado** | escolhido pelo diretor: booths junto ao vidro, M inteiro visível — `S01_master-wide_take10b.png` |
 
 Para os próximos ajustes deste asset, editar o take 5 (`94cedc02fe2b`), a última base aprovada
 sem mobiliário, com o clay de booths como guia de posição.

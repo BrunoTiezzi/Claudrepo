@@ -1,6 +1,6 @@
 # Briefing — filme híbrido McDonald's
 
-Estado: **aberto** (roteiro ainda não recebido).
+Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**.
 
 | Parâmetro | Valor |
 |---|---|
@@ -27,19 +27,23 @@ Estado: **aberto** (roteiro ainda não recebido).
 - A faixa desenhada junto à parede norte é a **parede de menu**: telas + bancada de fundo
   (ref 2). Confirmado pelo diretor.
 - Balcão hero em dois níveis, medido no frame do estúdio (ref 3): tampo alto a 1,05 m e
-  degrau baixo a 0,72 m do lado do cliente; cerca de 2 m de comprimento.
+  degrau baixo a 0,72 m do lado do cliente.
+- **Balcão hero alongado para 4 m** a pedido do diretor: na câmera do desenho ele atravessa o
+  primeiro plano e sai de quadro, sem mostrar o início. Com isso o ângulo do frame de estúdio
+  (`CAM_S03`) deixa de mostrar a ponta do balcão como na ref 3. Avisar a equipe de arte se o
+  balcão filmado tiver que crescer também.
+- Próximo passo de fotografia: o diretor manda uma referência de fotografia e a geração passa
+  para o **Seedream 5.5** (`seedream_5_5`, até 10 referências, até 4K).
 
 - **Sem armários nem pia** na parede de menu: só as telas sobre o tijolo preto.
 - **Sem fita de LED** no balcão hero (e, por consistência, nos de computador).
 - O **M é adesivo** no vidro do janelão, não objeto 3D.
-- **Booths junto ao janelão do M**, como na ref 6: mureta de madeira ao longo do vidro e
-  booths caramelo perpendiculares a ele, cada mesa entre dois bancos de encosto alto.
+- **Booths junto ao janelão do M**, perpendiculares ao vidro, cada mesa entre dois bancos
+  (ref 6). Versão aprovada: booths pequenos encostados no vidro, M inteiro visível (take 13b).
 - Geração no **Higgsfield pelo conector**, conta confirmada pelo diretor como a da newfactory.
 
 ## Em aberto
 
-- Booths **perpendiculares ao vidro**, como no blocking aprovado pelo diretor. Escolher entre
-  as variações 13a e 13b.
 
 - Vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram da planta.
   Voltam se o diretor pedir.
