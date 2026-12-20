@@ -1,6 +1,6 @@
 # S01 — Loja (placa de locação, sem gente)
 
-**Estado:** pendente — aguardando login no Higgsfield
+**Estado:** gerado — aguardando aprovação do diretor
 **Motor:** Higgsfield · Nano Banana Pro (`nano_banana_pro`) — composição por várias referências
 **Formato:** 16:9, 2K
 
@@ -44,19 +44,19 @@ composição por `35mm, camera 1.22 m high`. O resto do prompt fica idêntico.
     "#FFAA00 walls": "matte black rectangular ceramic tile in a stacked bond, thin grout lines",
     "#FFD966 window": "frosted glass window in a slim dark frame with a deep reveal, glowing with soft daylight, a small potted peace lily on the sill",
     "#FF6600 door": "aluminium-framed glass exit door",
-    "#CC8800 and #FFFF00 frontage": "floor-to-ceiling glass with slim white mullions, a soft overexposed street outside, and two tall glossy yellow arches standing against the glass",
+    "#CC8800 and #FFFF00 frontage": "floor-to-ceiling glass with slim white mullions and a soft overexposed street outside. Two tall yellow arches are a flat, slightly translucent vinyl decal applied on the glass, with no thickness and no base on the floor",
+    "#0000CC seating": "a row of four small two-seat tables near the glass: square light wood top on a slim black central leg, chairs with light wood seat and back on thin black metal legs, all empty",
     "#0066FF order counters": "four light oak pedestals with rounded corners on black plinths under one continuous white solid-surface top, black point-of-sale monitors and card terminals",
     "#00FF00 pickup counter": "light oak veneer front, white top with a thin overhang, and a lower white ledge on the customer side. Its top is empty",
-    "#00FFFF menu screens": "three portrait digital menu screens, soft-focus food pictures on white, no readable text",
-    "#0000CC back counter": "white and stainless steel back counter along the menu wall",
+    "#00FFFF menu screens": "three portrait digital menu screens on the black tile wall, soft-focus food pictures on white, no readable text. The wall under them is bare tile down to the floor",
     "grey": "floor in light oak herringbone planks. Ceiling in dark charcoal acoustic tiles with warm recessed downlights. White plaster soffit above the menu wall"
   },
   "composition": "wide interior, 18mm spherical lens on Super 35, camera 1.5 m high, level, deep focus, straight verticals",
-  "lighting": "late morning. Soft diffuse daylight from the frosted window and the glass frontage is the key. Warm recessed downlights fill. A thin warm LED strip glows under the counter tops. No direct sun patches",
+  "lighting": "late morning. Soft diffuse daylight from the frosted window and the glass frontage is the key. Warm recessed downlights fill. No LED strips under the counter tops. No direct sun patches",
   "color": "light oak, matte charcoal black, one yellow accent. White counter tops stay neutral",
   "texture": "photographed on a digital cinema camera, clean ungraded plate, natural material texture, slight wear on floor and counter edges, no film grain",
   "mood": "open, calm",
-  "negative_prompt": "people, staff, customers, cups, paper bags, food or trays on the counters, booths, sofas, kiosks, extra furniture, readable text, watermark, flat colour patches from the colour map, warped geometry, fisheye, HDR, oversaturated colour, CGI render look, plastic surfaces"
+  "negative_prompt": "people, staff, customers, cups, paper bags, food or trays on the counters, LED strip glow under counters, cabinets or sink on the menu wall, three-dimensional arches, booths, sofas, kiosks, readable text, watermark, flat colour patches from the colour map, warped geometry, fisheye, HDR, oversaturated colour, CGI render look, plastic surfaces"
 }
 ```
 
@@ -66,6 +66,40 @@ composição por `35mm, camera 1.22 m high`. O resto do prompt fica idêntico.
 - Teto escuro com downlights (ref 1) e sanca branca só sobre a parede de menu (ref 2).
 - A marca não é nomeada no prompt: os arcos amarelos vêm da imagem 4.
 
+## Pedidos do diretor já aplicados
+
+- Balcão hero **sem fita de LED**. Para os dois ângulos baterem, tirei também a dos balcões
+  de computador (a ref 2 não tem). Volta se o diretor quiser.
+- **Sem armários nem pia** na parede de menu: tijolo preto até o chão, só com as telas.
+- O **M é adesivo** aplicado no vidro, não objeto 3D.
+- **Mesas e cadeiras** (mobiliário da ref 1) perto do janelão do M.
+
+O prompt acima já descreve esse estado final, para uma geração do zero. Os takes abaixo
+chegaram nele por edição sucessiva do take 1.
+
+## Aprovados para revisão
+
+| Arquivo | Ângulo | Conteúdo |
+|---|---|---|
+| `assets/S01/S01_master-wide_take4.png` | CAM_S02, 18 mm | estado atual: M adesivado + mesas e cadeiras |
+| `assets/S01/S01_master-wide_take3.png` | CAM_S02, 18 mm | igual, sem as mesas |
+| `assets/S01/S01_camera-desenho_take3.png` | CAM_S01, 35 mm | câmera do desenho, ao longo dos balcões |
+
 ## Log de takes
-| # | Prompt | Modelo | Parâmetros | Custo | Resultado | Estado | Justificativa |
-|---|---|---|---|---|---|---|---|
+
+Todos em Nano Banana Pro, 16:9, 2K (2752×1536), 1 variação, 2 créditos cada — 14 no total.
+Conta Higgsfield confirmada pelo diretor como a da newfactory.
+
+| # | Ângulo | Job | Entrada | O que pede | Estado | Justificativa |
+|---|---|---|---|---|---|---|
+| 1 | master wide | `8ca8585a149c` | clay + ID S02, refs 2, 1, 3 | prompt JSON completo (versão com bancada de fundo, LED e arcos 3D) | recusado | diretor pediu sem LED no hero e sem armários/pia |
+| 2 | câmera do desenho | `9fc61c7e46ed` | clay + ID S01, take 1, ref 3 | mesmo prompt, materiais puxados do take 1 | recusado | mesmos pedidos |
+| 3 | master wide | `49cb77a37db9` | take 1 | edição: tirar armários, bancada inox, pia; tirar LED do hero | superado | M ainda era objeto 3D |
+| 4 | câmera do desenho | `b8d8c8eb7ed5` | take 2 | edição: tirar armário à direita; hero sem LED | superado | LED ainda nos balcões de computador |
+| 5 | master wide | `94cedc02fe2b` | take 3, ref 1 | edição: arcos viram adesivo plano no vidro | em revisão | `S01_master-wide_take3.png` |
+| 6 | câmera do desenho | `d502e69abb06` | take 4 | edição: tirar LED dos balcões de computador | em revisão | `S01_camera-desenho_take3.png` |
+| 7 | master wide | `bfe00c1d6ad3` | take 5, ref 1 | edição: fileira de 4 mesas de 2 lugares junto ao vidro do M | em revisão | `S01_master-wide_take4.png` |
+
+Observações do take 7: a fileira de mesas saiu **perpendicular** ao vidro, avançando para o
+salão, e não paralela a ele como está no blocking; e o enquadramento fechou um pouco em
+relação ao take 5. Decidir com o diretor qual disposição vale antes de travar.

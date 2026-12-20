@@ -5,7 +5,7 @@ String de look: **pendente** (sai do `_mood.md`, etapa 3).
 ## Cenários (S)
 | ID | Descrição | Blocking | Prompt EN | URL | Estado |
 |---|---|---|---|---|---|
-| S01 | Loja. Parede oeste: janela fosca, porta de saída, janelão com M amarelo. Linha de balcões: computador (pedido) + hero do estúdio (retirada). Parede norte: telas de menu e bancada de fundo | `blocking/loja_S01.blend` · `CAM_S01` câmera do desenho · `CAM_S02` master wide · `CAM_S03` ângulo do frame de estúdio | pendente | pendente | blocking refeito pelo desenho do diretor; fotoreal não gerado |
+| S01 | Loja. Parede oeste: janela fosca, porta de saída, janelão com M adesivado e mesas. Linha de balcões: computador (pedido) + hero do estúdio (retirada), sem LED. Parede norte: só as telas de menu | `blocking/loja_S01.blend` · `CAM_S01` câmera do desenho · `CAM_S02` master wide · `CAM_S03` ângulo do frame de estúdio | `assets/S01-loja.md` | `assets/S01/` · jobs Higgsfield `bfe00c1d6ad3` (master wide) e `d502e69abb06` (câmera do desenho) | gerado, em revisão do diretor |
 
 ## Referências recebidas
 | Arquivo | O que é |

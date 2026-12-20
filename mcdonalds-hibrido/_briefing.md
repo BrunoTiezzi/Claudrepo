@@ -29,9 +29,17 @@ Estado: **aberto** (roteiro ainda não recebido).
 - Balcão hero em dois níveis, medido no frame do estúdio (ref 3): tampo alto a 1,05 m e
   degrau baixo a 0,72 m do lado do cliente; cerca de 2 m de comprimento.
 
+- **Sem armários nem pia** na parede de menu: só as telas sobre o tijolo preto.
+- **Sem fita de LED** no balcão hero (e, por consistência, nos de computador).
+- O **M é adesivo** no vidro do janelão, não objeto 3D.
+- **Mesas e cadeiras** (ref 1) perto do janelão do M.
+- Geração no **Higgsfield pelo conector**, conta confirmada pelo diretor como a da newfactory.
+
 ## Em aberto
 
-- Sofás, vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram da
-  planta. Voltam se o diretor pedir.
+- Disposição das mesas: paralelas ao vidro (blocking) ou avançando para o salão (take 7).
+
+- Sofás booth, vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram
+  da planta. Voltam se o diretor pedir.
 - Câmera do desenho (`CAM_S01`) posta a 1,22 m de altura com 35 mm Super 35, por estimativa.
   Trocar pelos números reais da filmagem.

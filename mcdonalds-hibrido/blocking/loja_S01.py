@@ -119,7 +119,15 @@ composto("balcoes_computador", "prop", pdv, ref_slot="@img2")
 
 composto("telas_menu", "prop", [(1.7 + i * 0.8, YN - 0.04, 1.15, 0.78, 0.08, 1.50) for i in range(3)],
          ref_slot="@img2")
-composto("bancada_fundo", "prop", [(2.6, YN - 0.25, 0.0, 5.2, 0.50, 0.92)], ref_slot="@img2")
+# sem bancada de fundo: o diretor tirou os armarios e a pia; a parede de menu desce ate o chao
+
+mesas = []                                        # mesas de 2 lugares junto ao janelao do M (ref 1)
+for i in range(4):
+    my = MY0 + 0.75 + i * 1.0
+    mesas += [(1.35, my, 0.72, 0.70, 0.70, 0.04), (1.35, my, 0.0, 0.08, 0.08, 0.72),        # tampo + pe central
+              (0.72, my, 0.0, 0.42, 0.42, 0.45), (0.53, my, 0.45, 0.04, 0.42, 0.40),         # cadeira oeste
+              (1.98, my, 0.0, 0.42, 0.42, 0.45), (2.17, my, 0.45, 0.04, 0.42, 0.40)]         # cadeira leste
+composto("mesas_cadeiras", "prop", mesas, ref_slot="@img1")
 
 # ---------- arquitetura ----------
 composto("parede_tijolo_preto", "arquitetura", [
@@ -135,8 +143,9 @@ composto("parede_tijolo_preto", "arquitetura", [
 
 MC = (MY0 + MY1) / 2
 composto("M_amarelo", "arquitetura", [],
-         extra=junta(arco(0.05, MC - 0.72, 1.95, 2.95, 0.30, 0.06, eixo="y"),
-                     arco(0.05, MC + 0.72, 1.95, 2.95, 0.30, 0.06, eixo="y")),
+         # adesivo plano aplicado no vidro (1 cm so para existir no clay), nao objeto 3D
+         extra=junta(arco(-0.045, MC - 0.72, 1.95, 2.95, 0.30, 0.01, eixo="y"),
+                     arco(-0.045, MC + 0.72, 1.95, 2.95, 0.30, 0.01, eixo="y")),
          ref_slot="@img1")
 
 fach = [(-0.06, MC, 0.0, 0.02, MY1 - MY0, PE), (-0.03, MC, 2.30, 0.10, MY1 - MY0, 0.07)]
