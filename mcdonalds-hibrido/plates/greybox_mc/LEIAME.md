@@ -117,3 +117,5 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - E1/E2 (Seedream 5.5, base c659e684): cozinha aberta + pendentes amarelos + tela inclinada + tela M — jobs 413f257b / 139a123c. Balcão ainda terminava em quadro.
 - F1/F2 (Seedream 5.5, sobre E1/E2): balcão hero sai de quadro à direita — jobs f292bdd4 / 4617ee24. Overlay com frame 0 alinhado (`f00_cozinha_f_overlay.jpg`).
 - Atenção vídeo: no plate o balcão real termina em quadro; o video_edit precisa pintar a continuação por cima da quina real.
+- G1/G2 (sobre F1/F2): sem luminárias amarelas, telas de sanduíche viram o LED azul com o M (ref12), luz/cor pela `refs/ref14-fotografia-loja-caixa.webp` (ca5ff11e) — jobs 2a7a2d6c / 6e41a75f. O sol da janela ficou fraco.
+- H1/H2 (sobre G1/G2): sol quente da janela de volta + saturação/cores da ref14 — jobs 3d7b01db / 8ff8080e. Overlay alinhado (`fundo/f00_cozinha_h_overlay.jpg`).
