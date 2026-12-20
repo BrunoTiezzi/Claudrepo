@@ -32,7 +32,7 @@ Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**.
   primeiro plano e sai de quadro, sem mostrar o início. Com isso o ângulo do frame de estúdio
   (`CAM_S03`) deixa de mostrar a ponta do balcão como na ref 3. Avisar a equipe de arte se o
   balcão filmado tiver que crescer também.
-- **Fotografia de referência** (refs 7 e 8): luz de dia quente e suave, contraste baixo, névoa,
+- **Fotografia de referência** (refs 7 e 8): luz de dia quente e suave, contraste baixo, **pouca névoa** (o diretor achou excessiva),
   âmbar e verde-azulado, grão de 35 mm com difusão. Geração em **Seedream 5.5**.
 
 - **Sem armários nem pia** na parede de menu: só as telas sobre o tijolo preto.
