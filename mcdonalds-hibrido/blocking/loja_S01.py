@@ -119,7 +119,8 @@ for i in range(4):                                # PEDIDO: 4 modulos saindo da 
             (px - 0.28, -0.22, 1.00, 0.10, 0.10, 0.22)]  # maquininha (lado do cliente, sul)
 pdv.append((2.05, 0.0, 0.92, 4.0, 0.70, 0.08))
 pdv_obj, _ = composto("balcoes_computador", "prop", pdv, ref_slot="@img2")
-pdv_obj.location.x = W               # os balcoes de pedido acompanham a parede oeste
+# os balcoes de pedido ficam lado a lado com o balcao hero (vao de 0,85 m), como no desenho do diretor;
+# com a parede oeste afastada, sobra uma passagem de 2,6 m entre eles e a parede
 
 composto("telas_menu", "prop", [(1.7 + i * 0.8, YN - 0.04, 1.15, 0.78, 0.08, 1.50) for i in range(3)],
          ref_slot="@img2")
@@ -182,7 +183,7 @@ for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
 
 # ---------- figuracao (pedido do diretor) ----------
 # Pedido: clientes nos balcoes de computador; ao fundo: clientes esperando e um perto da porta.
-xs_pdv = [W + 0.55 + i * 1.0 for i in range(4)]
+xs_pdv = [0.55 + i * 1.0 for i in range(4)]
 FIG = [
     ("fig_cliente_pedido_1", 1.68, (xs_pdv[1], -0.75)),     # pedindo no 2o computador
     ("fig_cliente_pedido_2", 1.80, (xs_pdv[3], -0.75)),     # pedindo no 4o computador

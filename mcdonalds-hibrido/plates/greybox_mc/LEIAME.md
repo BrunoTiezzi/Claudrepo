@@ -53,3 +53,23 @@ precisa se manter em todos os frames do vídeo enquanto essa ponta estiver em qu
 
 - Kling 3.0 Omni Edit (`kling_video_edit`, pro): 6 créditos.
 - Seedance 2.5 video edit (1080p, bitrate alto, sem áudio): 80 créditos.
+
+## Vídeo — teste Seedance 2.6 (video edit)
+
+- `video/seedance26_teste_fundo.mp4` — job `c8c2a5218bbc`, 64 créditos. Fonte: o plate + Q + locação sem primeiro plano Q.
+- Resultado: fundo estável durante o movimento, ação preservada e o balcão prolongado até sair de
+  quadro à direita (a ponta não aparece).
+- Problemas: saiu com 97 frames (4,04 s), meio segundo a mais que o plate; e herda a geografia
+  errada dos frames Q/R (balcão de pedido solto atrás, fora da linha do balcão hero).
+
+## Câmera do plano filmado casada no blocking (`blocking/solve_cam.py`, `cam_plate.py`)
+
+Resolvida a partir de quatro pontos do balcão real no frame 0: câmera a ~1,2 m do chão, do lado do
+cliente, olhando a 45° para a linha do balcão; balcão real com ~2,85 m. A lente não fica definida
+só pelo frame (18 a 35 mm dão erro de 10 a 16 px); usada 24 mm. Sobreposição em
+`blocking/renders/VALID_PLATE_f0_sobreposto.png`.
+
+O que essa câmera vê com a planta do diretor (`blocking/renders/PLATE_f0_fundo_CLAY.png` / `_ID`):
+atrás do balcão, no lugar do quadrado branco, fica a parede de menu com as três telas; os balcões
+de computador, lado a lado com o hero, só entram na borda esquerda; a parede da janela e da porta
+fica fora de quadro, à esquerda.
