@@ -99,3 +99,14 @@ dois funcionários (`fig_cozinha_1`, `fig_cozinha_2`). As telas continuam na par
 No frame 0 (`PLATE_f0_completo_*`), a cozinha entra à direita, atrás do funcionário, com o fundo a
 ~6 m dele; as telas seguem no centro. Os funcionários da cozinha ficam escondidos pelo passa-prato
 e pela ilha neste ângulo.
+
+Ajuste pela ref 10 (`refs/ref10-cozinha-vao.webp`): o vão virou uma abertura emoldurada de 4 m (x 3,6 a 7,6),
+com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e prateleira aquecida no vão.
+
+## Frame inicial fotográfico com a cozinha (Seedream 5.5, a partir do blocking casado)
+
+| Arquivo | Job | Base | O que pede | Estado |
+|---|---|---|---|---|
+| `fundo/f00_cozinha_a.png` | `9c84b62a7a81` | frame 0 + clay/ID casados + Q + master wide + ref 9 | fundo pela geografia real, cozinha atrás | recusado: apagou o funcionário |
+| `fundo/f00_cozinha_b.png` | `c659e684313a` | idem | idem | alinhado; ponta do balcão ainda aparece |
+| `fundo/f00_cozinha_c.png` / `_d` | `122a4360871b` / `f1dd32ac81fa` | cozinha B | balcão prolongado até sair de quadro | **em revisão** — alinhados com o frame 0 |
