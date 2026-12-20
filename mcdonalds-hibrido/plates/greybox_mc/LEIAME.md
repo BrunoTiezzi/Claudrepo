@@ -30,7 +30,8 @@ Arquivos em `fundo/`. Créditos: 1,5 por imagem.
 | `f00_figuracao_i.png` / `_j` | `80ba60de6e1c` / `b135b00fce3c` | f00 G + master wide + ref 7 | parede da janela mais longe, porta à vista, figurantes | **I escolhida pelo diretor** (o saco e o funcionário saíram um pouco do lugar do plate) |
 | `f00_figuracao_k.png` / `_l` | `90f33ca57711` / `9e64b9a3bf4f` | f00 G + f00 J | mesmo fundo, primeiro plano travado | não escolhidos |
 | `f00_atendente_m.png` / `_n` | `67fb21fd1560` / `21e8de1acb0b` | f00 I + ref 9 (uniforme) | tirar um cliente, pôr atendente uniformizado nos computadores | recusados: atendente ficou do lado do cliente |
-| `f00_atendente_o.png` / `_p` | `b2a894c115ac` / `e9cb93988fe4` | f00 M + ref 9 | atendente atrás dos computadores, de frente para a cliente | em revisão |
+| `f00_atendente_o.png` / `_p` | `b2a894c115ac` / `e9cb93988fe4` | f00 M + ref 9 | atendente atrás dos computadores, de frente para a cliente | **P aprovada** (primeiro frame) |
+| `f38_planta_nova_c.png` / `_d` | `ee3d4c26d0be` / `f4a5d3d36761` | f38 B + f00 P | frame do copo com a planta nova e a figuração da P | em revisão — copo, mão e braço alinhados com a B |
 
 O balcão filmado termina dentro do quadro no início do plano. A extensão pintada nos frames
 precisa se manter em todos os frames do vídeo enquanto essa ponta estiver em quadro.
