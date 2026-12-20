@@ -1,0 +1,42 @@
+BLOCKING — S01 LOJA, SHOT 1
+Câmera: 35.0mm Super 35, altura 1.22m, distância 8.5m ao hero (balcao_hero_estudio), tilt -1°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#0000CC — bancada_fundo (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00FFFF — telas_menu (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_fosca (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+
+BLOCKING — S01 LOJA, SHOT 2
+Câmera: 18.0mm Super 35, altura 1.5m, distância 9.83m ao hero (balcao_hero_estudio), tilt -2°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#0000CC — bancada_fundo (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00FFFF — telas_menu (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_fosca (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+
+BLOCKING — S01 LOJA, SHOT 3
+Câmera: 35.0mm Super 35, altura 1.3m, distância 8.56m ao hero (balcao_hero_estudio), tilt +0°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#0000CC — bancada_fundo (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00FFFF — telas_menu (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_fosca (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+

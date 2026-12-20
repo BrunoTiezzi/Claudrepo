@@ -1,0 +1,37 @@
+# Briefing — filme híbrido McDonald's
+
+Estado: **aberto** (roteiro ainda não recebido).
+
+| Parâmetro | Valor |
+|---|---|
+| Filme | 30 s, será filmado; a IA faz **duas cenas** dele |
+| Produto herói | bebidas (copo sobre o balcão hero) |
+| Híbrido | material filmado + IA |
+| Plataforma de geração | Higgsfield, conta newfactory (não gastar crédito Magnific) |
+| Formato | 16:9 presumido pelo frame de referência (1906×1071) — confirmar |
+| Roteiro | pendente |
+| Look / câmera e lentes da filmagem | pendente |
+| Restrições do cliente | pendente |
+
+## Decisões tomadas até aqui
+
+- **S01 — loja** é o primeiro asset. Planta conforme o desenho do diretor
+  (`refs/ref4-planta-desenhada.jpg`), com materiais das refs 1, 2 e 3.
+- **Lógica da loja:** balcões de computador = onde se faz o **pedido**; balcão hero =
+  onde se **retira** o pedido. Cliente do lado sul da linha (salão), equipe do lado norte
+  (parede de menu).
+- Tudo numa linha só: balcões de computador saem da parede oeste, logo abaixo da janela
+  fosca; depois um vão; depois o balcão hero. Câmera na ponta leste, olhando ao longo deles.
+- Parede oeste, de norte a sul: janela fosca, porta de saída, janelão com o M.
+- O **janelão com o M fica fora do quadro desta cena** e serve para a próxima.
+- A faixa desenhada junto à parede norte é a **parede de menu**: telas + bancada de fundo
+  (ref 2). Confirmado pelo diretor.
+- Balcão hero em dois níveis, medido no frame do estúdio (ref 3): tampo alto a 1,05 m e
+  degrau baixo a 0,72 m do lado do cliente; cerca de 2 m de comprimento.
+
+## Em aberto
+
+- Sofás, vidro lateral e arco amarelo das refs 1 e 2 **não estão no desenho** e saíram da
+  planta. Voltam se o diretor pedir.
+- Câmera do desenho (`CAM_S01`) posta a 1,22 m de altura com 35 mm Super 35, por estimativa.
+  Trocar pelos números reais da filmagem.
