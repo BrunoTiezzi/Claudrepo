@@ -39,6 +39,22 @@ scn.render.resolution_x, scn.render.resolution_y = 1920, 1080
 scn.render.image_settings.file_format = "PNG"
 scn.render.filepath = os.path.join(AQUI, "renders", "VALID_PLATE_f0.png")
 bpy.ops.render.render(write_still=True)
+# quadro completo do plano filmado: balcao real + saco + funcionario (posicoes projetadas do frame 0)
+registrar(ob, "hero", hex_fixo="#66FF00")
+saco, _ = caixa_obj = (None, None)
+sm = bpy.data.meshes.new("saco"); sv = caixa(5.30, 0.41, 1.05, 0.26, 0.16, 0.34)
+sm.from_pydata(sv, [], F); sm.update(); saco = bpy.data.objects.new("saco_filmado", sm)
+bpy.context.scene.collection.objects.link(saco); registrar(saco, "prop", hex_fixo="#00AACC")
+homem, _ = proxy_humano("funcionario_filmado", 1.78, (6.30, 1.20, 0))
+for o in (ob, saco, homem):
+    o.hide_render = False
+for passe, cfg in (("CLAY", config_pass_clay), ("ID", config_pass_id)):
+    cfg(); scn.render.filepath = os.path.join(AQUI, "renders", "PLATE_f0_completo_%s.png" % passe)
+    bpy.ops.render.render(write_still=True)
+config_pass_clay()
+for o in (saco, homem):
+    o.hide_render = True                         # so existem para o plano filmado
+
 # o que fica atras do balcao filmado, com a figuracao: base para o fundo novo
 ob.hide_render = True
 for o in bpy.data.objects:

@@ -6,9 +6,9 @@ im = Image.open(os.path.join(R, "PLANTA_ID.png")).convert("RGB")
 d = ImageDraw.Draw(im, "RGBA")
 f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 21)
 fs = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 18)
-K = 1920 / 26.0
+K = 1920 / 28.0
 W = -2.5
-P = lambda x, y: (960 + (x - 4.0) * K, 540 - (y + 2.25) * K)
+P = lambda x, y: (960 + (x - 4.0) * K, 540 - (y + 0.5) * K)
 
 def cam(x, y, rz, lens, cor, L=4.0):
     h = math.atan(12.445 / lens)
@@ -32,7 +32,8 @@ cam(8.40, -0.45, 84, 35, (255, 255, 255)); cam(9.60, -1.50, 80, 18, (255, 120, 2
 lab(W - 6.3, 1.35, "JANELA fosca — ref 2", (255, 217, 102))
 lab(W - 6.3, -1.75, "PORTA DE SAÍDA — ref 2", (255, 102, 0))
 lab(W - 6.3, -5.0, "JANELÃO COM M adesivado — ref 1", (255, 255, 0)); lab(W - 6.3, -5.45, "(fora do quadro desta cena;", (255, 255, 0), fs); lab(W - 6.3, -5.85, "serve para a próxima)", (255, 255, 0), fs)
-lab(0.3, 3.15, "parede de menu: só as telas, sem bancada — ref 2", (0, 255, 255), fs)
+lab(0.3, 3.15, "parede de menu: telas à esquerda do vão — ref 2", (0, 255, 255), fs)
+lab(4.2, 6.0, "COZINHA (vão de 5,4 m na parede de menu)", (90, 150, 255))
 lab(W + 0.3, -0.6, "BALCÕES COMPUTADOR · PEDIDO — ref 2", (110, 170, 255))
 lab(3.3, 1.25, "BALCÃO HERO · RETIRADA — ref 3", (0, 255, 0))
 lab(2.2, 2.2, "lado da equipe", (200, 200, 200), fs); lab(2.2, -3.0, "lado do cliente (salão)", (200, 200, 200), fs)

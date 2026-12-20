@@ -13,7 +13,7 @@ import bpy
 # e distancia maxima ENTRE faixas (leitura de categoria de bate-olho).
 PALETA = {
     "hero":        ["#00FF00", "#00CC44", "#66FF00", "#00FF99"],
-    "personagem":  ["#FF0000", "#FF00AA", "#CC0044", "#FF4400", "#AA00FF"],
+    "personagem":  ["#FF0000", "#FF00AA", "#CC0044", "#FF4400", "#AA00FF", "#990033", "#CC3300", "#7A0026"],
     "prop":        ["#0066FF", "#00FFFF", "#0000CC", "#4488FF", "#00AACC"],
     "arquitetura": ["#FFAA00", "#FFFF00", "#CC8800", "#FFD966"],
     "neutro":      ["#404040", "#808080", "#B0B0B0"],

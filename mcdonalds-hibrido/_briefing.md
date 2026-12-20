@@ -47,6 +47,9 @@ Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**,
 - **Figuração (no plano filmado):** uma cliente pedindo, um atendente atrás dos computadores com o uniforme
   da ref 9 (camiseta azul-acinzentada, boné cinza, calça preta) e um figurante de avental perto da porta.
 
+- **Cozinha atrás do balcão:** a parede de menu tem um vão de 5,4 m para uma cozinha de 3,7 m de fundo,
+  para dar profundidade ao plano filmado.
+
 ## Em aberto
 
 

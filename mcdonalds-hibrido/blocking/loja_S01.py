@@ -89,12 +89,14 @@ PE = 3.2                  # pe-direito
 JY0, JY1, JZ0, JZ1 = 0.3, 1.9, 0.9, 2.6      # janela fosca (ref 2), logo ao norte da linha dos balcoes
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
+YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu ganha um vao de passagem)
+KX0, KX1, KZ = 3.6, 9.0, 2.4                 # vao da cozinha na parede norte: de x 3,6 a 9,0, ate 2,4 m de altura
 W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
 
 # ---------- neutros ----------
-composto("chao", "neutro", [((W + XE) / 2 - 0.1, (YN + YS) / 2, -0.05, XE - W + 0.4, YN - YS + 0.4, 0.05)])
+composto("chao", "neutro", [((W + XE) / 2 - 0.1, (YK + YS) / 2, -0.05, XE - W + 0.4, YK - YS + 0.4, 0.05)])
 teto, _ = composto("teto_e_sanca", "neutro", [
-    ((W + XE) / 2 - 0.1, (YN + YS) / 2, PE, XE - W + 0.4, YN - YS + 0.4, 0.05),
+    ((W + XE) / 2 - 0.1, (YK + YS) / 2, PE, XE - W + 0.4, YK - YS + 0.4, 0.05),
     (2.8, 3.2, 2.75, 5.6, 1.2, 0.45),            # sanca branca sobre a parede de menu (ref 2)
 ])
 proxy_humano("proxy_ref_175", 1.75, (5.6, 1.4, 0), referencia=True)
@@ -153,7 +155,12 @@ composto("parede_tijolo_preto", "arquitetura", [
     (-0.1, (PY0 + PY1) / 2, PZ1, 0.2, PY1 - PY0, PE - PZ1),              # sobre a porta
     (-0.1, (MY1 + PY0) / 2, 0.0, 0.2, PY0 - MY1, PE),                    # entre porta e janelao
     (-0.1, (YS + MY0) / 2, 0.0, 0.2, MY0 - YS, PE),                      # ao sul do janelao
-    ((W + XE) / 2 - 0.1 - W, YN + 0.1, 0.0, XE - W + 0.2, 0.2, PE),      # parede norte (pre-compensada do deslocamento W)
+    ((W + KX0) / 2 - 0.1 - W, YN + 0.1, 0.0, KX0 - W + 0.2, 0.2, PE),    # parede norte, a esquerda do vao (com as telas)
+    ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
+    ((KX1 + XE) / 2 + 0.1 - W, YN + 0.1, 0.0, XE - KX1 + 0.2, 0.2, PE), # parede norte, a direita do vao
+    (1.0 - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                     # cozinha: parede oeste
+    ((1.0 + XE) / 2 - W, YK + 0.1, 0.0, XE - 1.0 + 0.2, 0.2, PE),        # cozinha: parede do fundo
+    (XE + 0.1 - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                # cozinha: parede leste
 ], ref_slot="@img2")
 bpy.data.objects["parede_tijolo_preto"].location.x = W
 
@@ -181,6 +188,16 @@ composto("porta_saida", "arquitetura", [
 for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
     bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
 
+# ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
+coz = [((KX0 + KX1) / 2, YN + 0.35, 0.0, KX1 - KX0, 0.5, 1.05),          # passa-prato inox no vao, lado da cozinha
+       ((KX0 + KX1) / 2, YN + 0.35, 1.45, KX1 - KX0, 0.4, 0.04),         # prateleira aquecida sobre o passa-prato
+       (5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
+       (5.6, YK - 0.45, 0.0, 7.0, 0.8, 0.92),                            # linha quente encostada no fundo
+       (5.6, YK - 0.5, 2.0, 7.0, 1.0, 0.6)]                              # coifa sobre a linha quente
+composto("cozinha", "prop", coz, ref_slot="@img2")
+for nome, alt, (kx, ky) in (("fig_cozinha_1", 1.72, (5.0, 6.3)), ("fig_cozinha_2", 1.66, (7.0, 4.7))):
+    proxy_humano(nome, alt, (kx, ky, 0))
+
 # ---------- figuracao (pedido do diretor) ----------
 # Pedido: clientes nos balcoes de computador; ao fundo: clientes esperando e um perto da porta.
 xs_pdv = [0.55 + i * 1.0 for i in range(4)]
@@ -202,8 +219,8 @@ add_camera_shot(2, 18.0, (9.60, -1.50, 1.50), (88, 0, 80))        # master wide 
 add_camera_shot(3, 35.0, (8.03, -2.65, 1.30), (90, 0, 33.7))      # angulo do frame de estudio (ref 3), reconstruido
 add_camera_shot(90, 24.0, (17.0, -15.0, 11.0), (59.5, 0, 42.5))   # maquete aerea (so validacao)
 plan = bpy.data.objects.new("CAM_PLANTA", bpy.data.cameras.new("CAM_PLANTA"))
-plan.data.type = "ORTHO"; plan.data.ortho_scale = 26.0; plan.data.sensor_fit = "HORIZONTAL"
-plan.location = (4.0, -2.25, 20.0)
+plan.data.type = "ORTHO"; plan.data.ortho_scale = 28.0; plan.data.sensor_fit = "HORIZONTAL"
+plan.location = (4.0, -0.5, 20.0)
 bpy.data.collections["CAMS"].objects.link(plan)
 
 # ---------- passes ----------

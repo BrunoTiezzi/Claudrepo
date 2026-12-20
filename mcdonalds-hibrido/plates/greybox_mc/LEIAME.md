@@ -73,3 +73,29 @@ O que essa câmera vê com a planta do diretor (`blocking/renders/PLATE_f0_fundo
 atrás do balcão, no lugar do quadrado branco, fica a parede de menu com as três telas; os balcões
 de computador, lado a lado com o hero, só entram na borda esquerda; a parede da janela e da porta
 fica fora de quadro, à esquerda.
+
+## Blocking do frame inicial (Blender, câmera casada) — fiel à realidade
+
+O diretor escolheu ser fiel à geografia real: o fundo deste plano segue o que a câmera filmada vê
+na planta dele. `blocking/cam_plate.py` (câmera de `solve_cam.py`, 24 mm, 1,23 m, yaw 45°) gera:
+
+- `blocking/renders/PLATE_f0_completo_CLAY.png` / `_ID.png` — o quadro inteiro: balcão real de 2,85 m
+  (`#66FF00`), saco (`#4488FF`) e funcionário (`#990033`) projetados nas posições do frame 0, parede de
+  menu com as telas (`#00FFFF`) atrás, balcões de computador (`#0066FF`) entrando pela esquerda, sanca
+  e teto, janela (`#FFD966`) na borda esquerda.
+- `blocking/renders/PLATE_f0_completo_sobreposto.png` — o clay sobre o frame 0 filmado.
+- `blocking/renders/PLATE_f0_fundo_CLAY.png` / `_ID.png` — só o fundo (sem balcão, saco e funcionário).
+
+Os balcões de computador agora ficam lado a lado com o hero (vão de 0,85 m), como no desenho; com a
+parede oeste afastada, sobra uma passagem de 2,6 m entre eles e a parede.
+
+## Profundidade: cozinha atrás do balcão (blocking)
+
+Pedido do diretor: dar profundidade ao plano. A parede de menu ganhou um vão de 5,4 m (x 3,6 a 9,0,
+até 2,4 m de altura) para uma cozinha de 3,7 m de fundo. Dentro (`cozinha`, `#4488FF`): passa-prato
+inox no vão com prateleira aquecida, ilha de montagem no meio, linha quente com coifa no fundo,
+dois funcionários (`fig_cozinha_1`, `fig_cozinha_2`). As telas continuam na parede, à esquerda do vão.
+
+No frame 0 (`PLATE_f0_completo_*`), a cozinha entra à direita, atrás do funcionário, com o fundo a
+~6 m dele; as telas seguem no centro. Os funcionários da cozinha ficam escondidos pelo passa-prato
+e pela ilha neste ângulo.
