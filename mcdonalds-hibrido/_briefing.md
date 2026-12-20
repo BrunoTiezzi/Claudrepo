@@ -42,6 +42,10 @@ Estado: **aberto** (roteiro ainda não recebido). Asset S01 (loja) **aprovado**,
   (ref 6). Versão aprovada: booths pequenos encostados no vidro, M inteiro visível (take 13b).
 - Geração no **Higgsfield pelo conector**, conta confirmada pelo diretor como a da newfactory.
 
+- **Planta revista:** parede da janela (oeste) afastada 2,5 m para a porta de saída entrar no quadro
+  do plano filmado. Janela, porta, janelão do M, booths e balcões de computador foram junto.
+- **Figuração:** dois clientes nos computadores de pedido, dois esperando ao fundo, um perto da porta.
+
 ## Em aberto
 
 

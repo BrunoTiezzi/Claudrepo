@@ -89,11 +89,12 @@ PE = 3.2                  # pe-direito
 JY0, JY1, JZ0, JZ1 = 0.3, 1.9, 0.9, 2.6      # janela fosca (ref 2), logo ao norte da linha dos balcoes
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
+W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
 
 # ---------- neutros ----------
-composto("chao", "neutro", [(XE / 2 - 0.1, (YN + YS) / 2, -0.05, XE + 0.4, YN - YS + 0.4, 0.05)])
+composto("chao", "neutro", [((W + XE) / 2 - 0.1, (YN + YS) / 2, -0.05, XE - W + 0.4, YN - YS + 0.4, 0.05)])
 teto, _ = composto("teto_e_sanca", "neutro", [
-    (XE / 2 - 0.1, (YN + YS) / 2, PE, XE + 0.4, YN - YS + 0.4, 0.05),
+    ((W + XE) / 2 - 0.1, (YN + YS) / 2, PE, XE - W + 0.4, YN - YS + 0.4, 0.05),
     (2.8, 3.2, 2.75, 5.6, 1.2, 0.45),            # sanca branca sobre a parede de menu (ref 2)
 ])
 proxy_humano("proxy_ref_175", 1.75, (5.6, 1.4, 0), referencia=True)
@@ -117,7 +118,8 @@ for i in range(4):                                # PEDIDO: 4 modulos saindo da 
             (px + 0.1, 0.12, 1.00, 0.36, 0.06, 0.32),    # monitor (lado da equipe, norte)
             (px - 0.28, -0.22, 1.00, 0.10, 0.10, 0.22)]  # maquininha (lado do cliente, sul)
 pdv.append((2.05, 0.0, 0.92, 4.0, 0.70, 0.08))
-composto("balcoes_computador", "prop", pdv, ref_slot="@img2")
+pdv_obj, _ = composto("balcoes_computador", "prop", pdv, ref_slot="@img2")
+pdv_obj.location.x = W               # os balcoes de pedido acompanham a parede oeste
 
 composto("telas_menu", "prop", [(1.7 + i * 0.8, YN - 0.04, 1.15, 0.78, 0.08, 1.50) for i in range(3)],
          ref_slot="@img2")
@@ -138,7 +140,8 @@ for i in range(2):
     mesas += [(bx - 0.05, y + 0.55 + 0.40, 0.72, BL - 0.25, 0.70, 0.04),   # tampo
               (bx - 0.05, y + 0.55 + 0.40, 0.0, 0.08, 0.08, 0.72)]         # pe central
     y += 0.55 + 0.80 + 0.55
-composto("booths", "prop", mesas, ref_slot="@img1")
+booth_obj, _ = composto("booths", "prop", mesas, ref_slot="@img1")
+booth_obj.location.x = W
 
 # ---------- arquitetura ----------
 composto("parede_tijolo_preto", "arquitetura", [
@@ -149,8 +152,9 @@ composto("parede_tijolo_preto", "arquitetura", [
     (-0.1, (PY0 + PY1) / 2, PZ1, 0.2, PY1 - PY0, PE - PZ1),              # sobre a porta
     (-0.1, (MY1 + PY0) / 2, 0.0, 0.2, PY0 - MY1, PE),                    # entre porta e janelao
     (-0.1, (YS + MY0) / 2, 0.0, 0.2, MY0 - YS, PE),                      # ao sul do janelao
-    (XE / 2 - 0.1, YN + 0.1, 0.0, XE + 0.2, 0.2, PE),                    # parede norte
+    ((W + XE) / 2 - 0.1 - W, YN + 0.1, 0.0, XE - W + 0.2, 0.2, PE),      # parede norte (pre-compensada do deslocamento W)
 ], ref_slot="@img2")
+bpy.data.objects["parede_tijolo_preto"].location.x = W
 
 MC = (MY0 + MY1) / 2
 composto("M_amarelo", "arquitetura", [],
@@ -173,14 +177,32 @@ composto("porta_saida", "arquitetura", [
     (-0.06, (PY0 + PY1) / 2, PZ1 - 0.06, 0.10, PY1 - PY0, 0.06)],
     ref_slot="@img2", hex_fixo="#FF6600")
 
+for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
+    bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
+
+# ---------- figuracao (pedido do diretor) ----------
+# Pedido: clientes nos balcoes de computador; ao fundo: clientes esperando e um perto da porta.
+xs_pdv = [W + 0.55 + i * 1.0 for i in range(4)]
+FIG = [
+    ("fig_cliente_pedido_1", 1.68, (xs_pdv[1], -0.75)),     # pedindo no 2o computador
+    ("fig_cliente_pedido_2", 1.80, (xs_pdv[3], -0.75)),     # pedindo no 4o computador
+    ("fig_cliente_espera_1", 1.62, (W + 5.6, -1.6)),        # esperando entre os balcoes
+    ("fig_cliente_espera_2", 1.75, (W + 6.4, -2.2)),
+    ("fig_cliente_porta",    1.78, (W + 1.1, -2.0)),        # perto da porta de saida
+]
+figs = []
+for nome, alt, (fx, fy) in FIG:
+    o, _ = proxy_humano(nome, alt, (fx, fy, 0))
+    figs.append(o)
+
 # ---------- cameras ----------
 add_camera_shot(1, 35.0, (8.40, -0.45, 1.22), (89, 0, 84))        # camera do desenho: ponta leste, ao longo dos balcoes
 add_camera_shot(2, 18.0, (9.60, -1.50, 1.50), (88, 0, 80))        # master wide da loja
 add_camera_shot(3, 35.0, (8.03, -2.65, 1.30), (90, 0, 33.7))      # angulo do frame de estudio (ref 3), reconstruido
 add_camera_shot(90, 24.0, (17.0, -15.0, 11.0), (59.5, 0, 42.5))   # maquete aerea (so validacao)
 plan = bpy.data.objects.new("CAM_PLANTA", bpy.data.cameras.new("CAM_PLANTA"))
-plan.data.type = "ORTHO"; plan.data.ortho_scale = 24.0; plan.data.sensor_fit = "HORIZONTAL"
-plan.location = (5.15, -2.25, 20.0)
+plan.data.type = "ORTHO"; plan.data.ortho_scale = 26.0; plan.data.sensor_fit = "HORIZONTAL"
+plan.location = (4.0, -2.25, 20.0)
 bpy.data.collections["CAMS"].objects.link(plan)
 
 # ---------- passes ----------
