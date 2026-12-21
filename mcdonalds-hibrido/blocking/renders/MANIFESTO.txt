@@ -3,14 +3,13 @@ Câmera: 35.0mm Super 35, altura 1.22m, distância 8.5m ao hero (balcao_hero_est
 Legenda de cores (ver PASS_ID):
 #00CC44 — copo_ref
 #00FF00 — balcao_hero_estudio (sheet @img3)
-#7A0026 — fig_cliente_porta
-#990033 — fig_cliente_espera_1
-#AA00FF — fig_cliente_pedido_2
-#CC0044 — fig_cozinha_2
-#CC3300 — fig_cliente_espera_2
-#FF0000 — fig_drive
-#FF00AA — fig_cozinha_1
-#FF4400 — fig_cliente_pedido_1
+#990033 — fig_cliente_espera_2
+#AA00FF — fig_cliente_espera_1
+#CC0044 — fig_cliente_pedido_1
+#CC3300 — fig_cliente_porta
+#FF0000 — fig_cozinha_1
+#FF00AA — fig_cozinha_2
+#FF4400 — fig_cliente_pedido_2
 #0000CC — booths (sheet @img1)
 #0066FF — balcoes_computador (sheet @img2)
 #00AACC — cozinha (sheet @img2)
@@ -28,14 +27,13 @@ Câmera: 18.0mm Super 35, altura 1.5m, distância 9.83m ao hero (balcao_hero_est
 Legenda de cores (ver PASS_ID):
 #00CC44 — copo_ref
 #00FF00 — balcao_hero_estudio (sheet @img3)
-#7A0026 — fig_cliente_porta
-#990033 — fig_cliente_espera_1
-#AA00FF — fig_cliente_pedido_2
-#CC0044 — fig_cozinha_2
-#CC3300 — fig_cliente_espera_2
-#FF0000 — fig_drive
-#FF00AA — fig_cozinha_1
-#FF4400 — fig_cliente_pedido_1
+#990033 — fig_cliente_espera_2
+#AA00FF — fig_cliente_espera_1
+#CC0044 — fig_cliente_pedido_1
+#CC3300 — fig_cliente_porta
+#FF0000 — fig_cozinha_1
+#FF00AA — fig_cozinha_2
+#FF4400 — fig_cliente_pedido_2
 #0000CC — booths (sheet @img1)
 #0066FF — balcoes_computador (sheet @img2)
 #00AACC — cozinha (sheet @img2)
@@ -53,14 +51,13 @@ Câmera: 35.0mm Super 35, altura 1.3m, distância 8.56m ao hero (balcao_hero_est
 Legenda de cores (ver PASS_ID):
 #00CC44 — copo_ref
 #00FF00 — balcao_hero_estudio (sheet @img3)
-#7A0026 — fig_cliente_porta
-#990033 — fig_cliente_espera_1
-#AA00FF — fig_cliente_pedido_2
-#CC0044 — fig_cozinha_2
-#CC3300 — fig_cliente_espera_2
-#FF0000 — fig_drive
-#FF00AA — fig_cozinha_1
-#FF4400 — fig_cliente_pedido_1
+#990033 — fig_cliente_espera_2
+#AA00FF — fig_cliente_espera_1
+#CC0044 — fig_cliente_pedido_1
+#CC3300 — fig_cliente_porta
+#FF0000 — fig_cozinha_1
+#FF00AA — fig_cozinha_2
+#FF4400 — fig_cliente_pedido_2
 #0000CC — booths (sheet @img1)
 #0066FF — balcoes_computador (sheet @img2)
 #00AACC — cozinha (sheet @img2)

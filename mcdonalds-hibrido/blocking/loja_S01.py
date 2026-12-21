@@ -86,16 +86,16 @@ def junta(*partes):
 XE = 10.5                 # limite leste (aberto, atras da camera)
 YN, YS = 3.8, -8.5        # parede norte / limite sul
 PE = 3.2                  # pe-direito
-JY0, JY1, JZ0, JZ1 = 0.3, 1.9, 0.9, 2.6      # janela fosca (ref 2), logo ao norte da linha dos balcoes
+JY0, JY1, JZ0, JZ1 = 0.3, 3.8, 0.9, 2.6      # janela fosca (ref 2); diretor: vai ate o canto norte e se junta com a abertura do drive
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
 YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu ganha um vao de passagem)
 KX0, KX1, KZ0, KZ = 4.6, XE, 0.0, 2.3        # vao da cozinha aberto ate o chao; cliente: comeca em x 4,6; diretor: nao termina, sai de quadro a direita
-DX0, DX1, DZ0, DZ1 = -1.6, -0.1, 0.95, 2.25   # cliente/diretor: abertura do drive-thru na parede norte, mais a esquerda, perto do canto (ref 17)
+DX0, DX1, DZ0, DZ1 = -2.5, -0.1, 0.0, 2.6    # diretor: abertura do drive-thru desde o canto (junta com a janela oeste) ate o chao, liga com os caixas (ref 17)
 DYB = YN + 2.0                                # fundo da salinha do drive, com a janela para a rua
 WX0, WX1, WZ0, WZ1 = -1.3, -0.3, 0.9, 2.2     # janela do drive (para a rua) no fundo da salinha
 KW = 0.2                                      # parede oeste da cozinha = parede leste da salinha do drive
-DRW = DX0 - 0.2                               # parede oeste da salinha do drive
+DRW = DX0 - 0.1                               # parede oeste da salinha do drive (continua a fachada oeste)
 W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
 
 # ---------- neutros ----------
@@ -153,15 +153,12 @@ booth_obj.location.x = W
 
 # ---------- arquitetura ----------
 composto("parede_tijolo_preto", "arquitetura", [
-    (-0.1, (YN + JY1) / 2 + 0.1, 0.0, 0.2, YN - JY1 + 0.2, PE),          # oeste, ao norte da janela
     (-0.1, (JY0 + JY1) / 2, 0.0, 0.2, JY1 - JY0, JZ0),                   # sob a janela
     (-0.1, (JY0 + JY1) / 2, JZ1, 0.2, JY1 - JY0, PE - JZ1),              # sobre a janela
     (-0.1, (PY1 + JY0) / 2, 0.0, 0.2, JY0 - PY1, PE),                    # entre janela e porta
     (-0.1, (PY0 + PY1) / 2, PZ1, 0.2, PY1 - PY0, PE - PZ1),              # sobre a porta
     (-0.1, (MY1 + PY0) / 2, 0.0, 0.2, PY0 - MY1, PE),                    # entre porta e janelao
     (-0.1, (YS + MY0) / 2, 0.0, 0.2, MY0 - YS, PE),                      # ao sul do janelao
-    ((W + DX0) / 2 - 0.1 - W, YN + 0.1, 0.0, DX0 - W + 0.2, 0.2, PE),    # parede norte, a esquerda da janela do drive
-    ((DX0 + DX1) / 2 - W, YN + 0.1, 0.0, DX1 - DX0, 0.2, DZ0),           # sob a janela do drive
     ((DX0 + DX1) / 2 - W, YN + 0.1, DZ1, DX1 - DX0, 0.2, PE - DZ1),      # sobre a janela do drive
     ((DX1 + KX0) / 2 - W, YN + 0.1, 0.0, KX0 - DX1, 0.2, PE),            # parede norte entre o drive e o vao (com as telas)
     ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
@@ -201,7 +198,6 @@ for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
     bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
 
 composto("janela_drive", "arquitetura", [
-    ((DX0 + DX1) / 2, YN + 0.1, DZ0 - 0.04, DX1 - DX0 + 0.1, 0.5, 0.04),      # tampo de passagem na abertura
     ((WX0 + WX1) / 2, DYB + 0.1, WZ0, WX1 - WX0, 0.02, WZ1 - WZ0),            # vidro de correr da janela do drive
 ], ref_slot="@img2")
 composto("drive_equipamento", "prop", [
@@ -209,7 +205,6 @@ composto("drive_equipamento", "prop", [
     (WX0 + 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30), (WX1 - 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30),  # telinhas sobre a janela
     (DX0 + 0.35, YN - 0.12, 2.35, 0.65, 0.06, 0.40),                          # monitor pendurado na frente da abertura
 ], ref_slot="@img2")
-proxy_humano("fig_drive", 1.70, ((DX0 + DX1) / 2, DYB - 0.9, 0))
 
 # ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
 coz = [(5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
