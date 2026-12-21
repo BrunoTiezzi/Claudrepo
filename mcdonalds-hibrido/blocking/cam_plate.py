@@ -5,7 +5,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 NS = globals()
 for mod in ("setup_cena", "paleta", "blocar", "passes"):
     exec(open(os.path.join(AQUI, "lib", mod + ".py")).read(), NS)
-bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, "loja_S01.blend"))
+bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, os.environ.get("BLEND", "loja_S01.blend")))
 
 cx, cy, cz, rx, rz, lens = [float(v) for v in sys.argv[sys.argv.index("--") + 1:]]
 cam = bpy.data.objects.get("CAM_S04") or add_camera_shot(4, lens, (cx, cy, cz), (rx, 0, rz))
@@ -39,7 +39,7 @@ scn = bpy.context.scene
 scn.camera = cam; config_pass_clay()
 scn.render.resolution_x, scn.render.resolution_y = 1920, 1080
 scn.render.image_settings.file_format = "PNG"
-scn.render.filepath = os.path.join(AQUI, "renders", "VALID_PLATE_f0.png")
+scn.render.filepath = os.path.join(AQUI, os.environ.get("RDIR", "renders"), "VALID_PLATE_f0.png")
 bpy.ops.render.render(write_still=True)
 # quadro completo do plano filmado: balcao real + saco + funcionario (posicoes projetadas do frame 0)
 registrar(ob, "hero", hex_fixo="#66FF00")
@@ -51,7 +51,7 @@ homem, _ = proxy_humano("funcionario_filmado", 1.78, (6.30, 1.20, 0))
 for o in (ob, saco, homem):
     o.hide_render = False
 for passe, cfg in (("CLAY", config_pass_clay), ("ID", config_pass_id)):
-    cfg(); scn.render.filepath = os.path.join(AQUI, "renders", "PLATE_f0_completo_%s.png" % passe)
+    cfg(); scn.render.filepath = os.path.join(AQUI, os.environ.get("RDIR", "renders"), "PLATE_f0_completo_%s.png" % passe)
     bpy.ops.render.render(write_still=True)
 config_pass_clay()
 for o in (saco, homem):
@@ -61,9 +61,9 @@ for o in (saco, homem):
 ob.hide_render = True
 for o in bpy.data.objects:
     if o.name.startswith("fig_"): o.hide_render = False
-scn.render.filepath = os.path.join(AQUI, "renders", "PLATE_f0_fundo_CLAY.png")
+scn.render.filepath = os.path.join(AQUI, os.environ.get("RDIR", "renders"), "PLATE_f0_fundo_CLAY.png")
 bpy.ops.render.render(write_still=True)
-config_pass_id(); scn.render.filepath = os.path.join(AQUI, "renders", "PLATE_f0_fundo_ID.png")
+config_pass_id(); scn.render.filepath = os.path.join(AQUI, os.environ.get("RDIR", "renders"), "PLATE_f0_fundo_ID.png")
 bpy.ops.render.render(write_still=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, "loja_S01.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(AQUI, os.environ.get("BLEND", "loja_S01.blend")))
 print("CAM OK")
