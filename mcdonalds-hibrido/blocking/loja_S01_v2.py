@@ -183,7 +183,7 @@ composto("janela_drive", "arquitetura", [
     (XD - 0.12, JC, JZ0, 0.08, 0.05, JZ1 - JZ0),
 ], ref_slot="@img2")
 composto("drive_estacao", "prop", [
-    (XD + 0.3, JC, 0.0, 0.6, JY1 - JY0 - 0.4, 0.95),     # bancada de inox sob a janela
+    # diretor: sem a bancada de inox na frente do atendente do drive
     (XD + 0.05, JC, JZ1 + 0.08, 0.06, 0.6, 0.35),        # telinha sobre a janela
 ], ref_slot="@img2")
 proxy_humano("fig_drive", 1.72, (XD + 0.8, JC + 0.5, 0))
