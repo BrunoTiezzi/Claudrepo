@@ -90,11 +90,12 @@ JY0, JY1, JZ0, JZ1 = 0.3, 1.9, 0.9, 2.6      # janela fosca (ref 2), logo ao nor
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
 YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu ganha um vao de passagem)
-KX0, KX1, KZ0, KZ = 4.6, 7.6, 0.0, 2.3       # vao da cozinha aberto ate o chao (diretor: sem bancada de metal); cliente: 1 m mais estreito, x 4,6 a 7,6
-DX0, DX1, DZ0, DZ1 = 0.3, 1.8, 0.95, 2.25     # cliente: abertura do drive-thru na parede norte, a esquerda das telas (ref 17)
+KX0, KX1, KZ0, KZ = 4.6, XE, 0.0, 2.3        # vao da cozinha aberto ate o chao; cliente: comeca em x 4,6; diretor: nao termina, sai de quadro a direita
+DX0, DX1, DZ0, DZ1 = -1.6, -0.1, 0.95, 2.25   # cliente/diretor: abertura do drive-thru na parede norte, mais a esquerda, perto do canto (ref 17)
 DYB = YN + 2.0                                # fundo da salinha do drive, com a janela para a rua
-WX0, WX1, WZ0, WZ1 = 0.6, 1.6, 0.9, 2.2       # janela do drive (para a rua) no fundo da salinha
-KW = 2.0                                      # parede oeste da cozinha (antes 1,0) para caber a salinha do drive
+WX0, WX1, WZ0, WZ1 = -1.3, -0.3, 0.9, 2.2     # janela do drive (para a rua) no fundo da salinha
+KW = 0.2                                      # parede oeste da cozinha = parede leste da salinha do drive
+DRW = DX0 - 0.2                               # parede oeste da salinha do drive
 W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
 
 # ---------- neutros ----------
@@ -164,11 +165,10 @@ composto("parede_tijolo_preto", "arquitetura", [
     ((DX0 + DX1) / 2 - W, YN + 0.1, DZ1, DX1 - DX0, 0.2, PE - DZ1),      # sobre a janela do drive
     ((DX1 + KX0) / 2 - W, YN + 0.1, 0.0, KX0 - DX1, 0.2, PE),            # parede norte entre o drive e o vao (com as telas)
     ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
-    ((KX1 + XE) / 2 + 0.1 - W, YN + 0.1, 0.0, XE - KX1 + 0.2, 0.2, PE), # parede norte, a direita do vao
     (KW - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                      # cozinha: parede oeste (= parede leste da salinha do drive)
     ((KW + XE) / 2 - W, YK + 0.1, 0.0, XE - KW + 0.2, 0.2, PE),          # cozinha: parede do fundo
-    (0.1 - W, (YN + DYB) / 2, 0.0, 0.2, DYB - YN, PE),                   # salinha do drive: parede oeste
-    ((0.1 + WX0) / 2 - W, DYB + 0.1, 0.0, WX0 - 0.1, 0.2, PE),           # salinha do drive: fundo, a esquerda da janela
+    (DRW - W, (YN + DYB) / 2, 0.0, 0.2, DYB - YN, PE),                   # salinha do drive: parede oeste
+    ((DRW + WX0) / 2 - W, DYB + 0.1, 0.0, WX0 - DRW, 0.2, PE),           # salinha do drive: fundo, a esquerda da janela
     ((WX1 + KW) / 2 - W, DYB + 0.1, 0.0, KW - WX1, 0.2, PE),             # fundo, a direita da janela
     ((WX0 + WX1) / 2 - W, DYB + 0.1, 0.0, WX1 - WX0, 0.2, WZ0),          # sob a janela do drive
     ((WX0 + WX1) / 2 - W, DYB + 0.1, WZ1, WX1 - WX0, 0.2, PE - WZ1),     # sobre a janela do drive
@@ -205,11 +205,11 @@ composto("janela_drive", "arquitetura", [
     ((WX0 + WX1) / 2, DYB + 0.1, WZ0, WX1 - WX0, 0.02, WZ1 - WZ0),            # vidro de correr da janela do drive
 ], ref_slot="@img2")
 composto("drive_equipamento", "prop", [
-    (1.1, DYB - 0.35, 0.0, 1.7, 0.6, 0.92),                                   # bancada de inox sob a janela
-    (0.75, DYB - 0.08, 2.3, 0.45, 0.06, 0.30), (1.45, DYB - 0.08, 2.3, 0.45, 0.06, 0.30),  # telinhas sobre a janela
+    ((DX0 + DX1) / 2, DYB - 0.35, 0.0, 1.7, 0.6, 0.92),                                   # bancada de inox sob a janela
+    (WX0 + 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30), (WX1 - 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30),  # telinhas sobre a janela
     (DX0 + 0.35, YN - 0.12, 2.35, 0.65, 0.06, 0.40),                          # monitor pendurado na frente da abertura
 ], ref_slot="@img2")
-proxy_humano("fig_drive", 1.70, (1.2, DYB - 0.9, 0))
+proxy_humano("fig_drive", 1.70, ((DX0 + DX1) / 2, DYB - 0.9, 0))
 
 # ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
 coz = [(5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
