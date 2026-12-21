@@ -136,3 +136,4 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - I1/I2 (Seedream 5.5 sobre H1, mesma fotografia, bancada lisa): jobs af3b59b5 / 6dbb07ae. Overlay alinhado (`fundo/f00_drive_i_overlay.jpg`). O vão da cozinha ficou mais estreito do que no blocking (vira quase uma porta).
 - Ajuste do diretor: drive-thru mais à esquerda (abertura x −1,6 a −0,1, perto do canto) e vão da cozinha sem fim à direita (KX1 = XE, sai de quadro). Clay novo: 47cdb0b3.
 - J1/J2 (Seedream 5.5 sobre I1): jobs 3b04e3ee / 4dbeb11e. Overlay `fundo/f00_drive_j_overlay.jpg`: **J2 alinhada** com o frame 0; J1 deslocou o saco ~60 px para a direita (descartada para o vídeo).
+- K1/K2 (Seedream 5.5 sobre J2): atendente de costas com headset no drive-thru — jobs 94bb81a8 / 57ba8058. Alinhadas com o frame 0 (`fundo/f00_drive_k_overlay.jpg`, detalhe em `fundo/f00_drive_k_detalhe.jpg`). K1: camisa vermelha lisa; K2: M amarelo nas costas.
