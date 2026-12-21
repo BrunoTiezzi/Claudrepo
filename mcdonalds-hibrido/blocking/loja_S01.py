@@ -86,7 +86,7 @@ def junta(*partes):
 XE = 10.5                 # limite leste (aberto, atras da camera)
 YN, YS = 3.8, -8.5        # parede norte / limite sul
 PE = 3.2                  # pe-direito
-DW0, DW1, DWZ0, DWZ1 = -0.9, 1.5, 0.9, 2.5   # cliente/diretor: a janela sai da parede oeste e vai para a parede norte, a direita dos caixas, um pouco maior: estacao do drive-thru
+JY0, JY1, JZ0, JZ1 = 1.4, 3.5, 0.9, 2.5      # janela da parede oeste; diretor: anda para a direita (rumo ao canto norte), um pouco maior, e vira a estacao do drive-thru
 PY0, PY1, PZ1 = -2.6, -1.4, 2.2              # porta de saida
 MY0, MY1 = -7.5, -3.0                        # janelao com o M
 YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu ganha um vao de passagem)
@@ -149,14 +149,14 @@ booth_obj.location.x = W
 
 # ---------- arquitetura ----------
 composto("parede_tijolo_preto", "arquitetura", [
-    (-0.1, (PY1 + YN) / 2 + 0.1, 0.0, 0.2, YN - PY1 + 0.2, PE),          # oeste, da porta ate o canto norte (sem janela)
+    (-0.1, (YN + JY1) / 2 + 0.1, 0.0, 0.2, YN - JY1 + 0.2, PE),          # oeste, ao norte da janela
+    (-0.1, (JY0 + JY1) / 2, 0.0, 0.2, JY1 - JY0, JZ0),                   # sob a janela
+    (-0.1, (JY0 + JY1) / 2, JZ1, 0.2, JY1 - JY0, PE - JZ1),              # sobre a janela
+    (-0.1, (PY1 + JY0) / 2, 0.0, 0.2, JY0 - PY1, PE),                    # entre janela e porta
     (-0.1, (PY0 + PY1) / 2, PZ1, 0.2, PY1 - PY0, PE - PZ1),              # sobre a porta
     (-0.1, (MY1 + PY0) / 2, 0.0, 0.2, PY0 - MY1, PE),                    # entre porta e janelao
     (-0.1, (YS + MY0) / 2, 0.0, 0.2, MY0 - YS, PE),                      # ao sul do janelao
-    ((W + DW0) / 2 - 0.1 - W, YN + 0.1, 0.0, DW0 - W + 0.2, 0.2, PE),    # parede norte, a esquerda da janela do drive
-    ((DW0 + DW1) / 2 - W, YN + 0.1, 0.0, DW1 - DW0, 0.2, DWZ0),          # sob a janela do drive
-    ((DW0 + DW1) / 2 - W, YN + 0.1, DWZ1, DW1 - DW0, 0.2, PE - DWZ1),    # sobre a janela do drive
-    ((DW1 + KX0) / 2 - W, YN + 0.1, 0.0, KX0 - DW1, 0.2, PE),            # parede norte entre o drive e o vao (com as telas)
+    ((W + KX0) / 2 - 0.1 - W, YN + 0.1, 0.0, KX0 - W + 0.2, 0.2, PE),    # parede norte inteira a esquerda do vao (com as telas)
     ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
     (KW - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                      # cozinha: parede oeste
     ((KW + XE) / 2 - W, YK + 0.1, 0.0, XE - KW + 0.2, 0.2, PE),          # cozinha: parede do fundo
@@ -185,17 +185,17 @@ composto("porta_saida", "arquitetura", [
 for nome in ("M_amarelo", "janelao_vidro", "porta_saida"):
     bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
 
-# estacao do drive-thru na janela da parede norte (da para a rua: sem cozinha atras ate x = KW)
-DC = (DW0 + DW1) / 2
+# estacao do drive-thru na janela da parede oeste (da para a rua)
+JC = (JY0 + JY1) / 2
 composto("janela_drive", "arquitetura", [
-    (DC, YN + 0.1, DWZ0, DW1 - DW0, 0.02, DWZ1 - DWZ0),                     # vidro (de correr)
-    (DC, YN + 0.05, DWZ0, 0.05, 0.08, DWZ1 - DWZ0),                         # montante central do vidro de correr
+    (W - 0.16, JC, JZ0, 0.03, JY1 - JY0, JZ1 - JZ0),                        # vidro (de correr)
+    (W - 0.12, JC, JZ0, 0.08, 0.05, JZ1 - JZ0),                             # montante central do vidro de correr
 ], ref_slot="@img2")
 composto("drive_estacao", "prop", [
-    (DC, YN - 0.3, 0.0, DW1 - DW0 + 0.2, 0.6, 0.95),                        # bancada de inox do atendente sob a janela
-    (DC, YN - 0.05, DWZ1 + 0.08, 0.6, 0.06, 0.35),                          # telinha do drive sobre a janela
+    (W + 0.3, JC, 0.0, 0.6, JY1 - JY0 + 0.2, 0.95),                         # bancada de inox do atendente sob a janela
+    (W + 0.05, JC, JZ1 + 0.08, 0.06, 0.6, 0.35),                            # telinha do drive sobre a janela
 ], ref_slot="@img2")
-proxy_humano("fig_drive", 1.72, (DC, YN - 0.85, 0))     # atendente do drive de costas para a camera, com headset, virado para a janela
+proxy_humano("fig_drive", 1.72, (W + 0.85, JC, 0))     # atendente do drive de costas para a camera, com headset, virado para a janela
 
 # ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
 coz = [(5.6, 5.4, 0.0, 3.2, 0.8, 0.92),                                  # ilha de montagem no meio da cozinha
