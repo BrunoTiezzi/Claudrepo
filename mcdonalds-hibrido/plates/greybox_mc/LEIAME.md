@@ -157,3 +157,4 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - Diretor confirmou o blocking v2 (`blocking/renders_v2/CHECK_v2.jpg`) como correto.
 - V2-C1/C2 (edição da V2-B pedindo cozinha aberta): jobs 4d89b767 (+ par). C1 abriu a cozinha do chão ao teto com a ponta da parede de azulejo; C2 manteve a moldura. Alinhadas (`fundo/f00_v2_c_overlay.jpg`).
 - V2-D1/D2 (gerado a partir do clay v2 como geometria, V2-B só como fotografia): jobs a2bff27e / 1fec45f3. Seguem a planta: parede solta dos LEDs com a ponta aparente, 3 LEDs iguais, cozinha atrás com coifa e linha quente, drive-thru à esquerda. **D2 é a mais fiel à planta.** Saco menor e homem ~15 px deslocados em relação ao filmado (`fundo/f00_v2_d_overlay.jpg`).
+- **Diretor escolheu a V2-D2** (`fundo/f00_v2_d2.png`, job 1fec45f3) e enviou ao cliente. Aguardando o retorno do cliente antes do Seedance.
