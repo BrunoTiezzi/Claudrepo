@@ -93,7 +93,7 @@ YK = 7.5                  # fundo da cozinha atras do balcao (a parede de menu g
 KX0, KX1, KZ0, KZ = 4.6, XE, 0.0, 2.3        # vao da cozinha aberto ate o chao; cliente: comeca em x 4,6; diretor: nao termina, sai de quadro a direita
 DX0, DX1, DZ0, DZ1 = -2.5, -0.1, 0.0, 2.6    # diretor: abertura do drive-thru desde o canto (junta com a janela oeste) ate o chao, liga com os caixas (ref 17)
 DYB = YN + 2.0                                # fundo da salinha do drive, com a janela para a rua
-WX0, WX1, WZ0, WZ1 = -1.3, -0.3, 0.9, 2.2     # janela do drive (para a rua) no fundo da salinha
+WY0, WY1, WZ0, WZ1 = YN + 0.4, YN + 1.6, 0.9, 2.2   # janela unica do drive (para a rua) na parede oeste da salinha = fachada
 KW = 0.2                                      # parede oeste da cozinha = parede leste da salinha do drive
 DRW = DX0 - 0.1                               # parede oeste da salinha do drive (continua a fachada oeste)
 W = -2.5                  # parede oeste afastada 2,5 m a pedido do diretor (para a porta de saida entrar no quadro)
@@ -164,11 +164,11 @@ composto("parede_tijolo_preto", "arquitetura", [
     ((KX0 + KX1) / 2 - W, YN + 0.1, KZ, KX1 - KX0, 0.2, PE - KZ),       # verga sobre o vao da cozinha
     (KW - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                      # cozinha: parede oeste (= parede leste da salinha do drive)
     ((KW + XE) / 2 - W, YK + 0.1, 0.0, XE - KW + 0.2, 0.2, PE),          # cozinha: parede do fundo
-    (DRW - W, (YN + DYB) / 2, 0.0, 0.2, DYB - YN, PE),                   # salinha do drive: parede oeste
-    ((DRW + WX0) / 2 - W, DYB + 0.1, 0.0, WX0 - DRW, 0.2, PE),           # salinha do drive: fundo, a esquerda da janela
-    ((WX1 + KW) / 2 - W, DYB + 0.1, 0.0, KW - WX1, 0.2, PE),             # fundo, a direita da janela
-    ((WX0 + WX1) / 2 - W, DYB + 0.1, 0.0, WX1 - WX0, 0.2, WZ0),          # sob a janela do drive
-    ((WX0 + WX1) / 2 - W, DYB + 0.1, WZ1, WX1 - WX0, 0.2, PE - WZ1),     # sobre a janela do drive
+    (DRW - W, (YN + WY0) / 2, 0.0, 0.2, WY0 - YN, PE),                   # salinha do drive: parede oeste, antes da janela
+    (DRW - W, (WY1 + DYB) / 2, 0.0, 0.2, DYB - WY1, PE),                 # parede oeste, depois da janela
+    (DRW - W, (WY0 + WY1) / 2, 0.0, 0.2, WY1 - WY0, WZ0),                # sob a janela do drive
+    (DRW - W, (WY0 + WY1) / 2, WZ1, 0.2, WY1 - WY0, PE - WZ1),           # sobre a janela do drive
+    ((DRW + KW) / 2 - W, DYB + 0.1, 0.0, KW - DRW, 0.2, PE),             # salinha do drive: fundo, liso
     (XE + 0.1 - W, (YN + YK) / 2, 0.0, 0.2, YK - YN, PE),                # cozinha: parede leste
 ], ref_slot="@img2")
 bpy.data.objects["parede_tijolo_preto"].location.x = W
@@ -198,12 +198,14 @@ for nome in ("M_amarelo", "janelao_vidro", "janela_fosca", "porta_saida"):
     bpy.data.objects[nome].location.x = W      # tudo o que esta na parede oeste vai junto com ela
 
 composto("janela_drive", "arquitetura", [
-    ((WX0 + WX1) / 2, DYB + 0.1, WZ0, WX1 - WX0, 0.02, WZ1 - WZ0),            # vidro de correr da janela do drive
+    (DRW, (WY0 + WY1) / 2, WZ0, 0.02, WY1 - WY0, WZ1 - WZ0),                  # vidro de correr da janela do drive
 ], ref_slot="@img2")
 composto("drive_equipamento", "prop", [
-    ((DX0 + DX1) / 2, DYB - 0.35, 0.0, 1.7, 0.6, 0.92),                                   # bancada de inox sob a janela
-    (WX0 + 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30), (WX1 - 0.15, DYB - 0.08, 2.3, 0.45, 0.06, 0.30),  # telinhas sobre a janela
-    (DX0 + 0.35, YN - 0.12, 2.35, 0.65, 0.06, 0.40),                          # monitor pendurado na frente da abertura
+    (DRW + 0.4, (WY0 + WY1) / 2, 0.0, 0.6, 1.7, 0.92),                        # bancada de inox sob a janela
+    (DRW + 0.1, WY0 + 0.3, 2.3, 0.06, 0.45, 0.30), (DRW + 0.1, WY1 - 0.3, 2.3, 0.06, 0.45, 0.30),  # par de telinhas sobre a janela
+    (DX0 + 0.45, YN - 0.12, 2.2, 0.65, 0.06, 0.40),                           # ref 18: dois monitores pendurados na verga, na frente do vao
+    (DX0 + 1.55, YN - 0.12, 2.2, 0.65, 0.06, 0.40),
+    (DX0 + 1.3, YN + 1.1, 0.0, 0.7, 1.6, 0.90),                               # ref 18: mesa de inox avancando para o fundo
 ], ref_slot="@img2")
 
 # ---------- cozinha atras do balcao (profundidade para o plano filmado) ----------
