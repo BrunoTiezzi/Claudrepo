@@ -128,3 +128,9 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - Problemas: a quina final do balcão hero ainda aparece nos primeiros ~20 frames (antes da câmera entrar); no frame 0 o saco está ~15 px à esquerda do filmado. O primeiro plano (mão, copo, homem) é regerado pelo modelo, não são os pixels do plate.
 - SwitchX atualizado para H1: `switchx/primeiro_frame_H1.png` + `switchx/locacao_sem_primeiro_plano_H1.png`; Q/R antigos em `switchx/_antigo_Q_R/`.
 - v2 (job 08ec3c96 → refeito como 26c0d45e, mesma config, prompt com prioridade para a quina): `video/seedance26_H1_fundo_v2.mp4` (97 frames) e conformado `video/seedance26_H1_fundo_v2_84f.mp4` (84 frames / 3,5 s). O balcão hero sai de quadro à direita desde o frame 0 — quina resolvida. Overlay com o plate (`video/seedance26_H1_fundo_v2_overlay.jpg`): frames 28–83 batem; nos primeiros ~18 frames o homem e o saco ficam até ~15–20 px fora da posição filmada (primeiro plano regerado pelo modelo).
+
+## Feedback do cliente (21/12) — drive-thru, sem sanca, cozinha menor, bancada lisa
+- Anotação do cliente: `refs/ref15-feedback-cliente.webp`; drive-thru por dentro: `refs/ref16-janela-drive.png` (recorte) e `refs/ref17-drive-thru-completo.webp` (fe69d426).
+- Blocking (`blocking/loja_S01.py`): sanca removida; abertura do drive-thru na parede norte à esquerda das telas (x 0,3–1,8, z 0,95–2,25) com salinha rasa atrás (bancada de inox, janela para a rua, telinhas, monitor pendurado, figurante); telas 0,8 m para a direita; vão da cozinha de x 3,6 para 4,6; parede oeste da cozinha de x 1,0 para 2,0. Paleta ampliada (prop, arquitetura, personagem); saco filmado passa a #66CCFF.
+- Renders novos: `blocking/renders/PLATE_f0_completo_CLAY/ID.png` (ca27ba79 / a6e682b7).
+- I1/I2 (Seedream 5.5 sobre H1, mesma fotografia, bancada lisa): jobs af3b59b5 / 6dbb07ae. Overlay alinhado (`fundo/f00_drive_i_overlay.jpg`). O vão da cozinha ficou mais estreito do que no blocking (vira quase uma porta).

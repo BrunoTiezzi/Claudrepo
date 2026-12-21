@@ -46,7 +46,7 @@ registrar(ob, "hero", hex_fixo="#66FF00")
 saco, _ = caixa_obj = (None, None)
 sm = bpy.data.meshes.new("saco"); sv = caixa(5.30, 0.41, 1.05, 0.26, 0.16, 0.34)
 sm.from_pydata(sv, [], F); sm.update(); saco = bpy.data.objects.new("saco_filmado", sm)
-bpy.context.scene.collection.objects.link(saco); registrar(saco, "prop", hex_fixo="#00AACC")
+bpy.context.scene.collection.objects.link(saco); registrar(saco, "prop", hex_fixo="#66CCFF")
 homem, _ = proxy_humano("funcionario_filmado", 1.78, (6.30, 1.20, 0))
 for o in (ob, saco, homem):
     o.hide_render = False
