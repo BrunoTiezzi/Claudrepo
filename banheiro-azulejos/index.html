@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Banheiro configurador</title>
+<meta name="claude:search" content="Configurador 3D de banheiro em three.js: escolha cor, formato (metrô, quadrado, vertical, hexágono, espinha de peixe), acabamento e rejunte dos azulejos, e troque a hora do dia e as luzes. Os azulejos são desenhados por funções de distância (SDF) dentro do shader, sem texturas. Estudo de visualização arquitetônica em tempo real, no estilo de um configurador imobiliário.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --panel: rgba(20, 22, 28, 0.78);
+    --ink: #f1f1ee;
+    --muted: #a7aab4;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #d9a548;
+    --ui: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; margin: 0; }
+  body { background: #0e0f13; color: var(--ink); font: 14px/1.45 var(--ui); overflow: hidden; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .ui {
+    position: fixed; inset: 0; pointer-events: none;
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) max(14px, env(safe-area-inset-right, 0px))
+             calc(env(safe-area-inset-bottom, 0px) + 14px) max(14px, env(safe-area-inset-left, 0px));
+    display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 290px) 1fr auto; gap: 12px;
+  }
+  .ui > * { pointer-events: auto; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+  #tiles { grid-row: 1 / 3; grid-column: 1; align-self: start; padding: 14px; max-height: 100%; overflow: auto; }
+  #tiles header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  h2 { font-size: 12px; font-weight: 500; color: var(--muted); margin: 14px 0 7px; }
+  .sw { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .sw button {
+    aspect-ratio: 1; border-radius: 7px; border: 2px solid transparent; cursor: pointer; padding: 0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); min-height: 30px;
+  }
+  .sw button[aria-pressed="true"] { border-color: var(--ink); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    font: 500 13px var(--ui); color: var(--ink); background: rgba(255,255,255,.07);
+    border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; min-height: 34px;
+  }
+  .btn:hover { background: rgba(255,255,255,.13); }
+  .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1b1407; }
+  .btn:focus-visible, .sw button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  label.sl { display: grid; grid-template-columns: 92px minmax(0,1fr) 46px; align-items: center; gap: 8px; margin-top: 8px; color: var(--muted); }
+  label.sl output { font: 12px "JetBrains Mono", monospace; color: var(--ink); text-align: right; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=color] { width: 44px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 1px; cursor: pointer; }
+  #fold { display: none; }
+  #bar { grid-row: 3; grid-column: 1 / 4; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  #bar .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #bar .lbl { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  #side { grid-row: 1; grid-column: 3; justify-self: end; display: flex; gap: 8px; align-items: start; }
+  #fps { font: 12px "JetBrains Mono", monospace; color: var(--muted); padding: 8px 10px; }
+  #study { grid-row: 2; grid-column: 3; align-self: start; width: min(360px, 80vw); padding: 14px 16px; max-height: 100%; overflow: auto; }
+  #study ol { margin: 6px 0 0; padding-left: 18px; }
+  #study li { margin: 0 0 9px; color: var(--muted); }
+  #study b { color: var(--ink); font-weight: 600; }
+  #study code { font: 12px "JetBrains Mono", monospace; color: var(--accent); }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+  [hidden] { display: none !important; }
+  @media (max-width: 720px) {
+    .ui { grid-template-columns: minmax(0, 1fr) auto; }
+    #tiles { grid-column: 1; grid-row: 1; max-height: 46vh; }
+    #side { grid-column: 2; }
+    #study { grid-column: 1 / 3; grid-row: 2; width: auto; }
+    #bar { grid-column: 1 / 3; }
+    #fold { display: inline-block; }
+    #tiles.closed .body { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Banheiro em 3D: arraste para girar a câmera"></canvas>
+<div id="loading">Carregando three.js…</div>
+
+<div class="ui">
+  <section id="tiles" class="card">
+    <header>
+      <h1>Azulejos</h1>
+      <button class="btn" id="fold" aria-expanded="true">Recolher</button>
+    </header>
+    <div class="body">
+      <h2>Cor</h2>
+      <div class="sw" id="colors"></div>
+      <h2>Formato</h2>
+      <div class="row" id="patterns"></div>
+      <h2>Acabamento</h2>
+      <div class="row" id="finishes"></div>
+      <label class="sl">Feito à mão <input type="range" id="hand" min="0" max="1" step="0.01" value="0.45"><output id="handOut"></output></label>
+      <label class="sl">Rejunte <input type="range" id="grout" min="0.5" max="8" step="0.1" value="2.5"><output id="groutOut"></output></label>
+      <label class="sl">Cor do rejunte <span></span><input type="color" id="groutColor" value="#d8d5cc"></label>
+    </div>
+  </section>
+
+  <div id="side">
+    <div class="card" id="fps">— fps</div>
+    <button class="btn card" id="studyBtn" aria-expanded="false">Como funciona</button>
+  </div>
+
+  <section id="study" class="card" hidden>
+    <h1>O que estudar neste arquivo</h1>
+    <ol>
+      <li><b>Azulejo é matemática, não textura.</b> <code>tileField()</code> devolve, para cada pixel, a distância até a borda da peça (uma SDF 2D) e o id da peça. Rejunte é onde a distância é menor que meia largura.</li>
+      <li><b>Relevo sem normal map.</b> <code>heightAt()</code> transforma a distância num bisel; três amostras vizinhas dão o gradiente e entortam a normal.</li>
+      <li><b>Injeção no material padrão.</b> <code>onBeforeCompile</code> enxerta o GLSL no <code>MeshStandardMaterial</code>: a luz PBR, as sombras e o ambiente do three continuam funcionando.</li>
+      <li><b>Luz que entra pela janela.</b> O sol é uma <code>DirectionalLight</code> do lado de fora; as paredes fazem sombra e só o vão deixa passar. A <code>RectAreaLight</code> no vidro faz o céu.</li>
+      <li><b>Hora do dia como dado.</b> Cada momento é um objeto em <code>TIMES</code>; o loop interpola cor, força e direção, então a troca é uma transição.</li>
+    </ol>
+  </section>
+
+  <div id="bar" class="card">
+    <div class="grp" id="times"><span class="lbl">Hora</span></div>
+    <div class="grp" id="lamps"><span class="lbl">Luzes</span></div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+
+document.getElementById('loading').remove();
+
+// ===========================================================================
+// 0. Dados do configurador. Unidades: metros.
+// ===========================================================================
+const COLORS = ['#1f3d8c', '#1b2a4a', '#1f5f63', '#8aa58a', '#2f5a3c', '#6b6b3a',
+                '#b5603c', '#c9993c', '#d8a7a0', '#d9cdb8', '#f1efe9', '#3a3d42'];
+// "size" é a unidade do desenho em metros; cada formato usa múltiplos dela.
+const PATTERNS = [
+  { id: 'metro',    name: 'Metrô',            code: 0, size: 0.075 },  // 15 × 7,5 cm, junta deslocada
+  { id: 'quadrado', name: 'Quadrado',         code: 1, size: 0.10 },   // 10 × 10 cm
+  { id: 'vertical', name: 'Vertical',         code: 2, size: 0.06 },   // 6 × 24 cm empilhado
+  { id: 'hex',      name: 'Hexágono',         code: 3, size: 0.15 },   // 15 cm de face a face
+  { id: 'espinha',  name: 'Espinha de peixe', code: 4, size: 0.06 },   // 12 × 6 cm
+];
+const FINISHES = [
+  { id: 'brilho',    name: 'Brilho',    rough: 0.06 },
+  { id: 'acetinado', name: 'Acetinado', rough: 0.3 },
+  { id: 'fosco',     name: 'Fosco',     rough: 0.68 },
+];
+// Cada hora do dia é só um conjunto de números. O loop interpola entre eles.
+// sun.az: ângulo horizontal (0 = de frente para a janela), sun.el: altura.
+const TIMES = [
+  { id: 'manha',   name: 'Manhã',      sky: '#dbe8f4', sun: { c: '#ffd9a8', i: 4.0, az: -0.6, el: 0.32 }, win: 4.5, hemi: 0.35, env: 0.30, exp: 1.0 },
+  { id: 'meiodia', name: 'Meio-dia',   sky: '#eef4fb', sun: { c: '#fff4e6', i: 5.0, az: 0.2,  el: 0.95 }, win: 6.0, hemi: 0.45, env: 0.38, exp: 0.95 },
+  { id: 'nublado', name: 'Nublado',    sky: '#d4d8dd', sun: { c: '#ffffff', i: 0.0, az: 0.0,  el: 0.8 },  win: 6.5, hemi: 0.55, env: 0.42, exp: 1.05 },
+  { id: 'por',     name: 'Pôr do sol', sky: '#f3b98a', sun: { c: '#ff8f4a', i: 4.5, az: 0.75, el: 0.12 }, win: 3.0, hemi: 0.25, env: 0.22, exp: 1.05 },
+  { id: 'crep',    name: 'Crepúsculo', sky: '#5a6796', sun: { c: '#8a8fd0', i: 0.0, az: 0.0,  el: 0.1 },  win: 1.3, hemi: 0.12, env: 0.10, exp: 1.15 },
+  { id: 'noite',   name: 'Noite',      sky: '#0d1630', sun: { c: '#9fb4ff', i: 0.0, az: 0.0,  el: 0.5 },  win: 0.15, hemi: 0.03, env: 0.03, exp: 1.2 },
+];
+const LAMPS = [
+  { id: 'esq',  name: 'Arandela esq.' },
+  { id: 'dir',  name: 'Arandela dir.' },
+  { id: 'teto', name: 'Teto' },
+];
+
+const state = {
+  color: '#1f3d8c', pattern: 'hex', finish: 'acetinado', hand: 0.45, grout: 2.5,
+  groutColor: '#d8d5cc', time: 'manha', lamps: { esq: false, dir: false, teto: false },
+};
+
+// ===========================================================================
+// 1. Renderer, câmera, ambiente
+// ===========================================================================
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+RectAreaLightUniformsLib.init();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#000');
+// RoomEnvironment: um estúdio genérico que vira mapa de reflexo (PMREM).
+// Ele é o "rebatimento" barato que deixa o esmalte e o metal com brilho.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// Câmera pensada como câmera de cinema: lente em mm sobre sensor full frame.
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 50);
+camera.filmGauge = 36;
+camera.setFocalLength(18);
+camera.position.set(0.55, 1.42, 1.5);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(-0.05, 1.05, -1.1);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.5;
+controls.maxDistance = 3.4;
+controls.panSpeed = 0.6;
+
+// ===========================================================================
+// 2. O shader dos azulejos (o coração do estudo)
+// ===========================================================================
+const TILE_GLSL = /* glsl */`
+uniform int uPattern;
+uniform float uSize, uGrout, uRough, uHand, uTileTop, uDepth;
+uniform vec3 uTileColor, uGroutColor, uPlaster;
+varying vec3 vWPos;
+varying vec3 vWNrm;
+
+struct TileSample { vec3 color; float rough; vec3 normal; };
+
+// Sorteio por peça. Ids vizinhos (inteiros) precisam dar números sem relação entre si,
+// senão aparecem faixas e arcos na parede inteira.
+float hash12(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+vec2 hash22(vec2 p) { return vec2(hash12(p), hash12(p + 17.31)); }
+
+// SDF de uma caixa centrada na origem com meia-largura b:
+// negativa dentro, positiva fora, zero na borda.
+float sdBox(vec2 p, vec2 b) {
+  vec2 d = abs(p) - b;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
+// p está em "unidades de azulejo". Devolve:
+//   x  = distância até a borda da peça (positiva dentro), na mesma unidade
+//   yz = id da peça (para sortear cor e inclinação de cada uma)
+vec3 tileField(vec2 p) {
+  if (uPattern == 0) {                         // metrô 2×1, fileiras deslocadas meia peça
+    vec2 q = p / vec2(2.0, 1.0);
+    q.x += mod(floor(q.y), 2.0) * 0.5;
+    vec2 f = (fract(q) - 0.5) * vec2(2.0, 1.0);
+    return vec3(-sdBox(f, vec2(1.0, 0.5)), floor(q));
+  }
+  if (uPattern == 1) {                         // quadrado 1×1
+    vec2 f = fract(p) - 0.5;
+    return vec3(-sdBox(f, vec2(0.5)), floor(p));
+  }
+  if (uPattern == 2) {                         // vertical 1×4 empilhado
+    vec2 q = p / vec2(1.0, 4.0);
+    vec2 f = (fract(q) - 0.5) * vec2(1.0, 4.0);
+    return vec3(-sdBox(f, vec2(0.5, 2.0)), floor(q));
+  }
+  if (uPattern == 3) {                         // hexágono: duas grades retangulares deslocadas,
+    vec2 r = vec2(1.0, 1.7320508);             // fica com o centro mais próximo
+    vec2 h = r * 0.5;
+    vec2 a = mod(p, r) - h;
+    vec2 b = mod(p - h, r) - h;
+    vec2 g = dot(a, a) < dot(b, b) ? a : b;
+    vec2 ag = abs(g);
+    float hx = max(dot(ag, vec2(0.5, 0.8660254)), ag.x);   // 0.5 na borda
+    return vec3(0.5 - hx, p - g);
+  }
+  // espinha de peixe: tijolos 2×1. A rede é gerada por a=(1,1) e b=(2,-2);
+  // cada célula tem uma peça deitada [0,2]×[0,1] e uma em pé [0,1]×[1,3].
+  // Achamos a célula aproximada e testamos as vizinhas: vence a peça que contém p.
+  float s = (p.x + p.y) * 0.5;
+  float t = (p.x - p.y) * 0.25;
+  vec2 base = floor(vec2(s, t));
+  float best = -1e5; vec2 bid = vec2(0.0);
+  for (int i = -3; i <= 0; i++) {
+    for (int j = -1; j <= 1; j++) {
+      vec2 c = base + vec2(float(i), float(j));
+      vec2 l = p - (c.x * vec2(1.0, 1.0) + c.y * vec2(2.0, -2.0));
+      float dh = -sdBox(l - vec2(1.0, 0.5), vec2(1.0, 0.5));
+      float dv = -sdBox(l - vec2(0.5, 2.0), vec2(0.5, 1.0));
+      if (dh > best) { best = dh; bid = c * 2.0; }
+      if (dv > best) { best = dv; bid = c * 2.0 + 1.0; }
+    }
+  }
+  return vec3(best, bid);
+}
+
+// Altura do relevo em metros: 0 no rejunte, uDepth na face da peça,
+// com um bisel suave entre os dois (mais arredondado quando "feito à mão").
+float heightAt(vec2 uv) {
+  float d = tileField(uv / uSize).x * uSize;
+  float hg = uGrout * 0.5;
+  float bevel = 0.0012 + 0.004 * uHand;
+  return smoothstep(hg, hg + bevel, d) * uDepth;
+}
+
+TileSample tileSample() {
+  TileSample s;
+  vec3 n = normalize(vWNrm);
+  vec3 an = abs(n);
+  // Escolhe o plano do desenho pela normal: parede em X, parede em Z ou chão.
+  vec2 uv; vec3 T; vec3 B;
+  if (an.y > 0.5)      { uv = vWPos.xz;            T = vec3(1, 0, 0); B = vec3(0, 0, 1); }
+  else if (an.x > an.z){ uv = vec2(vWPos.z, vWPos.y); T = vec3(0, 0, 1); B = vec3(0, 1, 0); }
+  else                 { uv = vWPos.xy;            T = vec3(1, 0, 0); B = vec3(0, 1, 0); }
+
+  if (vWPos.y > uTileTop) {                    // acima da faixa de azulejo: reboco
+    s.color = uPlaster; s.rough = 0.92; s.normal = n;
+    return s;
+  }
+
+  vec3 f = tileField(uv / uSize);
+  float d = f.x * uSize;                       // distância à borda, em metros
+  float hg = uGrout * 0.5;
+  // aa = quanto d varia dentro de um pixel. Tudo que for menor que isso precisa
+  // ser filtrado (virar média), senão bate com a grade de pixels e vira moiré.
+  // px = tamanho do pixel em metros na parede. É estável; fwidth(d) sozinho
+  // despenca nas quinas do campo de distância e deixa pixels sem filtro.
+  float px = length(fwidth(uv));
+  float aa = max(max(fwidth(d), 0.6 * px), 1e-5);
+  // Cobertura do rejunte no pixel: forma suavizada × fração do pixel que ele ocupa.
+  float gline = 1.0 - smoothstep(hg - aa, hg + aa, d);
+  float m = 1.0 - gline * min(1.0, uGrout / (2.0 * aa));   // 1 = peça, 0 = rejunte
+
+  // Cor: cada peça sorteia um pouco de tom; a borda esmaltada acumula cor e escurece.
+  float r = hash12(f.yz);
+  vec3 tc = uTileColor * (1.0 + (r - 0.5) * 0.4 * uHand);
+  tc *= mix(vec3(1.0), vec3(1.06, 0.98, 0.93), (hash12(f.zy + 7.0) - 0.5) * 1.5 * uHand);
+  float bw = 0.004 + 0.006 * uHand;
+  float edge = smoothstep(hg - aa, hg + bw + aa, d);
+  tc *= 1.0 - 0.22 * (1.0 - edge) * bw / (bw + aa);
+  s.color = mix(uGroutColor, tc, m);
+  s.rough = mix(0.9, clamp(uRough + (r - 0.5) * 0.12 * uHand, 0.03, 1.0), m);
+
+  // Normal: gradiente da altura por diferenças finitas (3 amostras).
+  float e = 0.0007;
+  float h0 = heightAt(uv);
+  vec2 g = vec2(heightAt(uv + vec2(e, 0.0)) - h0, heightAt(uv + vec2(0.0, e)) - h0) / e;
+  // Longe da câmera o bisel fica menor que um pixel: some com ele para não cintilar.
+  g *= 1.0 - smoothstep(0.2, 0.6, px / (0.0012 + 0.004 * uHand));
+  // Peça feita à mão não assenta plana: inclinação sorteada por peça + leve ondulação.
+  vec2 tilt = (hash22(f.yz) - 0.5) * 0.06 * uHand;
+  tilt += 0.012 * uHand * vec2(sin(uv.x * 55.0 + r * 6.3), sin(uv.y * 47.0 + r * 4.1));
+  g += tilt * m;
+  s.normal = normalize(n - g.x * T - g.y * B);
+  return s;
+}
+`;
+
+// Cria um MeshStandardMaterial com o GLSL acima enxertado.
+// Tudo o que é do three (luzes, sombras, envMap, tone mapping) continua valendo.
+function tileMaterial(uniforms) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = 'varying vec3 vWPos;\nvarying vec3 vWNrm;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+       vWNrm = normalize(mat3(modelMatrix) * objectNormal);`);
+    sh.fragmentShader = TILE_GLSL + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        TileSample ts = tileSample();
+        diffuseColor.rgb = ts.color;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = ts.rough;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize((viewMatrix * vec4(ts.normal, 0.0)).xyz);`);
+  };
+  m.customProgramCacheKey = () => 'tile-sdf';
+  m.shadowSide = THREE.DoubleSide;
+  return m;
+}
+
+// Uniforms das paredes: um único objeto por parâmetro, compartilhado,
+// então mudar a cor aqui muda todas as paredes ao mesmo tempo.
+const U = {
+  uPattern: { value: 3 }, uSize: { value: 0.15 }, uGrout: { value: 0.0025 },
+  uRough: { value: 0.3 }, uHand: { value: 0.45 }, uDepth: { value: 0.0018 },
+  uTileColor: { value: new THREE.Color(state.color) },
+  uGroutColor: { value: new THREE.Color(state.groutColor) },
+  uPlaster: { value: new THREE.Color('#e9e4da') },
+  uTileTop: { value: 99 },
+};
+const wallMat = tileMaterial(U);
+const halfWallMat = tileMaterial({ ...U, uTileTop: { value: 1.22 } });   // parede da toalha: meia altura
+const floorMat = tileMaterial({
+  uPattern: { value: 1 }, uSize: { value: 0.6 }, uGrout: { value: 0.002 },
+  uRough: { value: 0.5 }, uHand: { value: 0.12 }, uDepth: { value: 0.001 },
+  uTileColor: { value: new THREE.Color('#47494d') }, uGroutColor: { value: new THREE.Color('#2e2f31') },
+  uPlaster: { value: new THREE.Color('#fff') }, uTileTop: { value: 99 },
+});
+
+// ===========================================================================
+// 3. A sala: 3,0 × 3,4 m, pé-direito 2,7 m, janela na parede do fundo
+// ===========================================================================
+const W = 3.0, D = 3.4, H = 2.7, T = 0.15;          // T = espessura da parede
+const WIN = { x0: -0.65, x1: 0.65, y0: 1.0, y1: 2.35 };
+const plaster = new THREE.MeshStandardMaterial({ color: '#ece8e0', roughness: 0.92, shadowSide: THREE.DoubleSide });
+const white = new THREE.MeshStandardMaterial({ color: '#f4f3ef', roughness: 0.35 });
+const brass = new THREE.MeshStandardMaterial({ color: '#d2a75c', metalness: 1, roughness: 0.28 });
+const wood = new THREE.MeshStandardMaterial({ color: '#8f6238', roughness: 0.55 });
+
+function add(geo, mat, x = 0, y = 0, z = 0, cast = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+function plane(w, h, mat, x, y, z, rx = 0, ry = 0) {
+  const m = add(new THREE.PlaneGeometry(w, h), mat, x, y, z);
+  m.rotation.set(rx, ry, 0);
+  return m;
+}
+
+plane(W, D, floorMat, 0, 0, 0, -Math.PI / 2);
+plane(W, D, plaster, 0, H, 0, Math.PI / 2);
+plane(D, H, wallMat, -W / 2, H / 2, 0, 0, Math.PI / 2);           // esquerda
+plane(D, H, halfWallMat, W / 2, H / 2, 0, 0, -Math.PI / 2);       // direita
+plane(W, H, plaster, 0, H / 2, D / 2, 0, Math.PI);                 // frente (atrás da câmera)
+
+// Parede do fundo: um Shape com um furo retangular = o vão da janela.
+const back = new THREE.Shape();
+back.moveTo(-W / 2, 0); back.lineTo(W / 2, 0); back.lineTo(W / 2, H); back.lineTo(-W / 2, H); back.closePath();
+const hole = new THREE.Path();
+hole.moveTo(WIN.x0, WIN.y0); hole.lineTo(WIN.x0, WIN.y1); hole.lineTo(WIN.x1, WIN.y1); hole.lineTo(WIN.x1, WIN.y0); hole.closePath();
+back.holes.push(hole);
+add(new THREE.ShapeGeometry(back), wallMat, 0, 0, -D / 2);
+// Uma segunda casca por fora garante que a sombra do sol só passe pelo vão.
+const outer = add(new THREE.ShapeGeometry(back), plaster, 0, 0, -D / 2 - T);
+outer.rotation.y = Math.PI;
+
+// Requadro (as faces internas do vão), também azulejadas.
+const wy = (WIN.y0 + WIN.y1) / 2, wh = WIN.y1 - WIN.y0, ww = WIN.x1 - WIN.x0;
+plane(T, wh, wallMat, WIN.x0, wy, -D / 2 - T / 2, 0, Math.PI / 2);
+plane(T, wh, wallMat, WIN.x1, wy, -D / 2 - T / 2, 0, -Math.PI / 2);
+plane(ww, T, wallMat, 0, WIN.y1, -D / 2 - T / 2, Math.PI / 2);
+// Peitoril de pedra, avançando para dentro do banheiro.
+add(new THREE.BoxGeometry(ww + 0.12, 0.035, T + 0.09), white, 0, WIN.y0 + 0.0175, -D / 2 - T / 2 + 0.045);
+
+// Caixilho branco e vidro jateado.
+const fz = -D / 2 - T + 0.04;
+const frameBox = (w, h, x, y) => add(new THREE.BoxGeometry(w, h, 0.05), white, x, y, fz);
+frameBox(ww, 0.06, 0, WIN.y0 + 0.065); frameBox(ww, 0.06, 0, WIN.y1 - 0.03);
+frameBox(0.06, wh, WIN.x0 + 0.03, wy); frameBox(0.06, wh, WIN.x1 - 0.03, wy);
+frameBox(0.07, wh, 0, wy); frameBox(ww, 0.05, 0, WIN.y0 + 0.5);
+add(new THREE.BoxGeometry(0.012, 0.09, 0.03), brass, -0.06, WIN.y0 + 0.62, fz + 0.035);
+
+// O vidro brilha com a cor do céu. A textura sugere o jardim borrado do lado de fora.
+function glassTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#d8d8d8');
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  g.filter = 'blur(14px)';
+  for (let i = 0; i < 26; i++) {
+    const x = (i * 97) % 256, y = 130 + ((i * 53) % 120);
+    g.fillStyle = i % 3 ? 'rgba(120,140,115,.55)' : 'rgba(170,180,160,.5)';
+    g.beginPath(); g.ellipse(x, y, 26 + (i % 5) * 8, 18 + (i % 4) * 6, 0, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const glassMat = new THREE.MeshStandardMaterial({
+  color: '#000', roughness: 0.15, emissive: '#ffffff', emissiveMap: glassTexture(), emissiveIntensity: 1,
+});
+const glass = add(new THREE.PlaneGeometry(ww - 0.08, wh - 0.08), glassMat, 0, wy, fz - 0.005, false);
+glass.receiveShadow = false;
+
+// ===========================================================================
+// 4. Objetos: banheira, bandeja, toalheiro, planta, espelho
+// ===========================================================================
+// Banheira: um perfil girado (LatheGeometry) e esticado em X para ficar oval.
+const prof = [[0, 0.0], [0.3, 0.0], [0.345, 0.035], [0.37, 0.13], [0.39, 0.38], [0.405, 0.54], [0.418, 0.585],
+  [0.412, 0.602], [0.39, 0.604], [0.372, 0.59], [0.358, 0.5], [0.338, 0.26], [0.3, 0.12], [0.2, 0.085], [0, 0.08]]
+  .map(([r, y]) => new THREE.Vector2(r, y));
+const tubMat = new THREE.MeshPhysicalMaterial({ color: '#f7f6f2', roughness: 0.18, clearcoat: 0.8, clearcoatRoughness: 0.08, side: THREE.DoubleSide });
+const tub = add(new THREE.LatheGeometry(prof, 120), tubMat, 0, 0, -D / 2 + 0.5);
+tub.scale.set(2.05, 1, 1);
+
+// Bandeja de madeira atravessada, vela e um potinho.
+const tray = add(new THREE.BoxGeometry(0.2, 0.025, 0.92), wood, 0.32, 0.617, -D / 2 + 0.5);
+tray.rotation.y = 0.12;
+add(new THREE.CylinderGeometry(0.035, 0.035, 0.08, 32), new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.6 }), 0.33, 0.67, -D / 2 + 0.68);
+add(new THREE.CylinderGeometry(0.045, 0.04, 0.025, 32), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0.6, thickness: 0.01 }), 0.3, 0.642, -D / 2 + 0.36);
+
+// Torneira de parede em latão, abaixo da janela.
+const spout = add(new THREE.CylinderGeometry(0.014, 0.014, 0.26, 24), brass, 0, 0.82, -D / 2 + 0.13);
+spout.rotation.x = Math.PI / 2;
+add(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 24), brass, 0, 0.82, -D / 2 + 0.01).rotation.x = Math.PI / 2;
+
+// Objetos no peitoril: vaso de cerâmica e caneca.
+const vase = [[0, 0], [0.035, 0], [0.05, 0.04], [0.045, 0.1], [0.022, 0.14], [0.025, 0.16]].map(([r, y]) => new THREE.Vector2(r, y));
+add(new THREE.LatheGeometry(vase, 40), new THREE.MeshStandardMaterial({ color: '#d4a56a', roughness: 0.55 }), 0.4, WIN.y0 + 0.035, -D / 2 - 0.02);
+add(new THREE.CylinderGeometry(0.04, 0.036, 0.09, 32), new THREE.MeshStandardMaterial({ color: '#9cc3bd', roughness: 0.3 }), -0.42, WIN.y0 + 0.08, -D / 2 - 0.03);
+
+// Toalheiro de latão na parede direita + duas toalhas.
+const rx = W / 2 - 0.06, rz0 = -1.0, rz1 = -0.42;
+for (const z of [rz0, rz1]) add(new THREE.CylinderGeometry(0.013, 0.013, 1.05, 20), brass, rx, 1.27, z);
+for (let y = 0.82; y <= 1.72; y += 0.11) {
+  const bar = add(new THREE.CylinderGeometry(0.009, 0.009, rz1 - rz0, 16), brass, rx, y, (rz0 + rz1) / 2);
+  bar.rotation.x = Math.PI / 2;
+}
+add(new THREE.BoxGeometry(0.035, 0.62, 0.4), new THREE.MeshStandardMaterial({ color: '#8fae95', roughness: 0.95 }), rx - 0.02, 1.4, -0.66);
+add(new THREE.BoxGeometry(0.035, 0.42, 0.34), new THREE.MeshStandardMaterial({ color: '#f1eee8', roughness: 0.95 }), rx - 0.025, 0.98, -0.8);
+
+// Planta: vaso + folhas instanciadas (InstancedMesh = uma chamada de desenho para todas).
+add(new THREE.CylinderGeometry(0.14, 0.11, 0.34, 40), new THREE.MeshStandardMaterial({ color: '#e9e5dc', roughness: 0.7 }), -1.1, 0.17, -0.55);
+{
+  const leafGeo = new THREE.SphereGeometry(1, 12, 8);
+  leafGeo.translate(0, 0, 1);                      // pivô na base da folha
+  const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ color: '#3e6b35', roughness: 0.55 }), 70);
+  const o = new THREE.Object3D();
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) {
+    const a = rnd() * Math.PI * 2, up = rnd();          // up: 0 = folha de baixo, 1 = do topo
+    const r = 0.02 + (1 - up) * 0.07;
+    o.position.set(-1.1 + Math.cos(a) * r, 0.36 + up * 0.7, -0.55 + Math.sin(a) * r);
+    o.lookAt(o.position.x + Math.cos(a), o.position.y + 0.25 + up * 0.9, o.position.z + Math.sin(a));
+    const s = 0.75 + rnd() * 0.45;
+    o.scale.set(0.045 * s, 0.008, 0.12 * s);
+    o.updateMatrix();
+    leaves.setMatrixAt(i, o.matrix);
+  }
+  leaves.castShadow = leaves.receiveShadow = true;
+  scene.add(leaves);
+}
+
+// Espelho e arandelas na parede esquerda.
+add(new THREE.BoxGeometry(0.03, 0.85, 0.62), new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 1, roughness: 0.03 }), -W / 2 + 0.02, 1.55, 0.35);
+const globeMat = { esq: null, dir: null };
+const lampLights = {};
+for (const [id, z] of [['esq', 0.35 + 0.48], ['dir', 0.35 - 0.48]]) {
+  add(new THREE.CylinderGeometry(0.02, 0.02, 0.1, 16), brass, -W / 2 + 0.05, 1.68, z).rotation.z = Math.PI / 2;
+  globeMat[id] = new THREE.MeshStandardMaterial({ color: '#f6efe2', emissive: '#ffcf8a', emissiveIntensity: 0, roughness: 0.4 });
+  add(new THREE.SphereGeometry(0.06, 24, 16), globeMat[id], -W / 2 + 0.12, 1.68, z, false);
+  const l = new THREE.PointLight('#ffc98a', 0, 0, 2);
+  l.position.set(-W / 2 + 0.2, 1.68, z);
+  scene.add(l);
+  lampLights[id] = l;
+}
+// Luminária de teto: um disco emissivo + SpotLight para baixo (uma passada de sombra só).
+globeMat.teto = new THREE.MeshStandardMaterial({ color: '#f4f1ea', emissive: '#fff0d6', emissiveIntensity: 0 });
+const disc = add(new THREE.CylinderGeometry(0.16, 0.16, 0.025, 40), globeMat.teto, 0, H - 0.013, -0.3, false);
+const ceil = new THREE.SpotLight('#ffe9c8', 0, 0, 1.25, 1, 2);
+ceil.position.set(0, H - 0.04, -0.3);
+ceil.target.position.set(0, 0, -0.3);
+ceil.castShadow = true;
+ceil.shadow.mapSize.set(1024, 1024);
+ceil.shadow.bias = -0.0008;
+ceil.shadow.normalBias = 0.03;
+scene.add(ceil, ceil.target);
+lampLights.teto = ceil;
+const LAMP_POWER = { esq: 2.2, dir: 2.2, teto: 9 };
+
+// ===========================================================================
+// 5. Luz natural: sol pela janela + céu no vidro + preenchimento
+// ===========================================================================
+const sun = new THREE.DirectionalLight('#fff', 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 18 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+sun.target.position.set(0, 0.6, -0.6);
+scene.add(sun, sun.target);
+
+const sky = new THREE.RectAreaLight('#fff', 5, ww, wh);   // o vão inteiro emitindo luz difusa
+sky.position.set(0, wy, -D / 2 - 0.02);
+sky.lookAt(0, wy, 0);
+scene.add(sky);
+
+const hemi = new THREE.HemisphereLight('#ffffff', '#6f6a63', 0.3);
+scene.add(hemi);
+
+// Estado "vivo" que persegue o alvo: é isso que faz as transições suaves.
+const live = {
+  sky: new THREE.Color(), sunC: new THREE.Color(), sunI: 0, dir: new THREE.Vector3(),
+  win: 0, hemi: 0, env: 0, exp: 1, lamps: { esq: 0, dir: 0, teto: 0 },
+};
+const target = { sky: new THREE.Color(), sunC: new THREE.Color(), sunI: 0, dir: new THREE.Vector3(), win: 0, hemi: 0, env: 0, exp: 1 };
+
+function setTime(id) {
+  const t = TIMES.find(x => x.id === id);
+  target.sky.set(t.sky);
+  target.sunC.set(t.sun.c);
+  target.sunI = t.sun.i;
+  // direção do sol: de fora (z negativo) para dentro, com azimute e elevação
+  const ce = Math.cos(t.sun.el);
+  target.dir.set(Math.sin(t.sun.az) * ce, Math.sin(t.sun.el), -Math.cos(t.sun.az) * ce).normalize();
+  Object.assign(target, { win: t.win, hemi: t.hemi, env: t.env, exp: t.exp });
+}
+
+function stepLight(dt, snap = false) {
+  const k = snap ? 1 : 1 - Math.exp(-dt * 3.5);
+  const L = (a, b) => a + (b - a) * k;
+  live.sky.lerp(target.sky, k);
+  live.sunC.lerp(target.sunC, k);
+  live.dir.lerp(target.dir, k).normalize();
+  live.sunI = L(live.sunI, target.sunI);
+  live.win = L(live.win, target.win);
+  live.hemi = L(live.hemi, target.hemi);
+  live.env = L(live.env, target.env);
+  live.exp = L(live.exp, target.exp);
+  for (const l of LAMPS) live.lamps[l.id] = L(live.lamps[l.id], state.lamps[l.id] ? 1 : 0);
+
+  sun.color.copy(live.sunC);
+  sun.intensity = live.sunI;
+  sun.position.copy(sun.target.position).addScaledVector(live.dir, 9);
+  sky.color.copy(live.sky);
+  sky.intensity = live.win;
+  hemi.color.copy(live.sky);
+  hemi.intensity = live.hemi;
+  scene.environmentIntensity = live.env;
+  scene.background.copy(live.sky).multiplyScalar(0.2);
+  glassMat.emissive.copy(live.sky);
+  glassMat.emissiveIntensity = 0.25 + live.win * 0.18;
+  renderer.toneMappingExposure = live.exp;
+  for (const l of LAMPS) {
+    lampLights[l.id].intensity = LAMP_POWER[l.id] * live.lamps[l.id];
+    globeMat[l.id].emissiveIntensity = 3 * live.lamps[l.id];
+  }
+}
+
+// ===========================================================================
+// 6. Interface → uniforms
+// ===========================================================================
+const $ = (id) => document.getElementById(id);
+const pressed = (box, val, attr) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[attr] === val)));
+
+function apply() {
+  const p = PATTERNS.find(x => x.id === state.pattern);
+  U.uPattern.value = p.code;
+  U.uSize.value = p.size;
+  U.uRough.value = FINISHES.find(x => x.id === state.finish).rough;
+  U.uTileColor.value.set(state.color);
+  U.uGroutColor.value.set(state.groutColor);
+  U.uHand.value = state.hand;
+  U.uGrout.value = state.grout / 1000;
+  setTime(state.time);
+
+  pressed($('colors'), state.color, 'v');
+  pressed($('patterns'), state.pattern, 'v');
+  pressed($('finishes'), state.finish, 'v');
+  pressed($('times'), state.time, 'v');
+  $('lamps').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(state.lamps[b.dataset.v])));
+  $('hand').value = state.hand;
+  $('grout').value = state.grout;
+  $('groutColor').value = state.groutColor;
+  $('handOut').textContent = Math.round(state.hand * 100) + '%';
+  $('groutOut').textContent = state.grout.toFixed(1) + 'mm';
+}
+
+$('colors').innerHTML = COLORS.map(c => `<button data-v="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join('');
+$('patterns').innerHTML = PATTERNS.map(p => `<button class="btn" data-v="${p.id}">${p.name}</button>`).join('');
+$('finishes').innerHTML = FINISHES.map(f => `<button class="btn" data-v="${f.id}">${f.name}</button>`).join('');
+$('times').insertAdjacentHTML('beforeend', TIMES.map(t => `<button class="btn" data-v="${t.id}">${t.name}</button>`).join(''));
+$('lamps').insertAdjacentHTML('beforeend', LAMPS.map(l => `<button class="btn" data-v="${l.id}">${l.name}</button>`).join(''));
+
+const onPick = (id, fn) => $(id).addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]');
+  if (b) { fn(b.dataset.v); apply(); }
+});
+onPick('colors', v => state.color = v);
+onPick('patterns', v => state.pattern = v);
+onPick('finishes', v => state.finish = v);
+onPick('times', v => {
+  state.time = v;
+  const night = v === 'noite' || v === 'crep';
+  if (night && !Object.values(state.lamps).some(Boolean)) state.lamps = { esq: true, dir: true, teto: false };
+});
+onPick('lamps', v => state.lamps[v] = !state.lamps[v]);
+$('hand').addEventListener('input', e => { state.hand = +e.target.value; apply(); });
+$('grout').addEventListener('input', e => { state.grout = +e.target.value; apply(); });
+$('groutColor').addEventListener('input', e => { state.groutColor = e.target.value; apply(); });
+$('fold').addEventListener('click', e => {
+  const closed = $('tiles').classList.toggle('closed');
+  e.target.textContent = closed ? 'Abrir' : 'Recolher';
+  e.target.setAttribute('aria-expanded', String(!closed));
+});
+$('studyBtn').addEventListener('click', e => {
+  const s = $('study'); s.hidden = !s.hidden;
+  e.target.setAttribute('aria-expanded', String(!s.hidden));
+});
+
+// ===========================================================================
+// 7. Loop
+// ===========================================================================
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const ROOM = new THREE.Box3(new THREE.Vector3(-W / 2 + 0.15, 0.25, -D / 2 + 0.2), new THREE.Vector3(W / 2 - 0.15, H - 0.15, D / 2 - 0.12));
+const clock = new THREE.Clock();
+let frames = 0, acc = 0;
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.1);
+  controls.update();
+  camera.position.clamp(ROOM.min, ROOM.max);       // a câmera não atravessa as paredes
+  controls.target.clamp(ROOM.min, ROOM.max);
+  stepLight(dt);
+  renderer.render(scene, camera);
+  frames++; acc += dt;
+  if (acc > 0.5) { $('fps').textContent = Math.round(frames / acc) + ' fps'; frames = 0; acc = 0; }
+  requestAnimationFrame(frame);
+}
+
+// Recarregar a página por uma nova versão mantém o que a pessoa escolheu.
+const hot = window.claude?.hot;
+hot?.snapshot(() => state);
+function start(saved) {
+  if (saved && saved.pattern) Object.assign(state, saved, { lamps: { ...state.lamps, ...saved.lamps } });
+  apply();
+  stepLight(0, true);
+  frame();
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+window.__state = state; window.__apply = apply;
+</script>
+</body>
+</html>
