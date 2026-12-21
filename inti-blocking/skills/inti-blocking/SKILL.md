@@ -73,8 +73,11 @@ e com `get_viewport_screenshot`**: o gate diz se está certo, o screenshot diz s
 bom.
 
 Colar na sessão, uma vez, nesta ordem: `setup_cena.py`, `paleta.py`, `blocar.py`,
-`passes.py`, `verificar.py`, `exportar_prompt.py` (e `camera_de_ref.py` se houver
-referência a reconstruir). Todos dividem o mesmo namespace.
+`passes.py`, `verificar.py`, `exportar_prompt.py`, `snapshot.py` (e `camera_de_ref.py`
+se houver referência a reconstruir). Todos dividem o mesmo namespace.
+
+Deu erro ou um gate reprovou: procurar o sintoma em `references/falhas_comuns.md` antes
+de investigar do zero.
 
 | Etapa | Passou quando |
 |---|---|
@@ -188,11 +191,31 @@ intenção do storyboard. Em reconstrução, `criar_camera_ref` põe a imagem ap
 fundo da câmera — o screenshot sai sobreposto — e `conferir_ref` dá o erro em pixels.
 Não declarar pronto com gate falhando; se o prazo obrigar, dizer qual falhou e por quê.
 
+## As edições de quem é dono da cena vêm primeiro — `scripts/snapshot.py`
+
+Entre uma sessão e outra a pessoa mexe no Blender: sobe a câmera, empurra um bloco,
+troca a lente. Rodar os scripts de novo por cima apaga isso sem aviso.
+
+- **Ao entrar numa cena que já existe**, antes de qualquer outro script:
+  `print(comparar_snapshot()["relatorio"])`. O que aparecer é edição dela — manter, e
+  contar a ela o que foi visto. `SEM SNAPSHOT` com objetos na cena quer dizer que tudo
+  ali é dela.
+- **Ao terminar um bloco de trabalho**: `tirar_snapshot("o que foi feito")`. O snapshot
+  fica dentro do .blend e viaja com ele.
+- **Editar no lugar, não recriar.** Se for preciso reconstruir: `tirar_snapshot` do
+  estado dela, reconstruir, `restaurar(snapshot, [nomes])`. Câmera que ela animou não
+  se reconstrói.
+- **Salvar com `salvar_com_copia()`**: se o arquivo já existe em disco, fica uma cópia
+  `_antes_<data-hora>.blend` ao lado.
+- Objeto `medido` que ela moveu ou redimensionou sai marcado no relatório: confirmar
+  com ela antes de continuar chamando de medido.
+
 ## Uso via MCP — avisos operacionais
 
 - Sessão GUI normal, nunca `blender -b` (o socket e o viewport não funcionam).
-- Salvar o .blend antes de qualquer `execute_code`.
-- `get_scene_info` antes de assumir cena vazia.
+- Salvar o .blend antes de qualquer `execute_code` (`salvar_com_copia()`).
+- `get_scene_info` e `comparar_snapshot()` antes de assumir cena vazia. Nunca limpar a
+  cena nem abrir outro arquivo com mudanças não salvas.
 - Telemetria do addon **desligada** em trabalho de cliente (Preferences → Add-ons →
   Blender MCP), porque com consentimento o addon coleta prompts e screenshots.
 
@@ -203,5 +226,7 @@ Não declarar pronto com gate falhando; se o prazo obrigar, dizer qual falhou e 
   de prompt (ponte para a tiezzi-sauce).
 - `references/reconstrucao.md` — câmera e layout medidos a partir de uma imagem
   aprovada: o que marcar, as réguas, quanto confiar, o que fazer quando não fecha.
+- `references/falhas_comuns.md` — sintoma, causa e o que fazer: ID pass, render,
+  blocar, cena que já existia.
 
 Scripts testados no Blender 4.4 e 5.3.

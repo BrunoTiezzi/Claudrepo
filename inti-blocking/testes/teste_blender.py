@@ -20,7 +20,7 @@ SCRIPTS = os.path.join(AQUI, "..", "skills", "inti-blocking", "scripts")
 OUT = tempfile.mkdtemp(prefix="inti_blocking_teste_")
 g = {"__name__": "sessao"}
 for f in ("setup_cena", "paleta", "blocar", "passes", "verificar",
-          "exportar_prompt", "camera_de_ref"):
+          "exportar_prompt", "snapshot", "camera_de_ref"):
     exec(compile(open(os.path.join(SCRIPTS, f + ".py"), encoding="utf-8").read(), f, "exec"), g)
 
 
@@ -162,4 +162,41 @@ assert g["resolver"](W, H, V, A)["frouxo"], "camera nivelada deveria sair como L
 print("camera de referencia: recupera a conhecida, reprova bloco deslocado, avisa lente frouxa")
 
 print(g["evidencia_md"]().splitlines()[2])
+
+# 8. snapshot: edicao manual entre sessoes e detectada, guardada e devolvida
+nova_cena()
+g["caixa"]("carro", "hero", (4.6, 1.9, 1.6), (0, 2, 0), evidencia="medido",
+           fonte="ficha tecnica", tol_m=0.02)
+g["caixa"]("bancada", "prop", (2.0, 0.6, 0.9), (-3, 1, 0))
+cam = g["add_camera_shot"](1, 35, (0, -6, 1.4), (86, 0, 0))
+scn = bpy.context.scene
+scn.frame_start, scn.frame_end = 1, 24
+cam.keyframe_insert("location", frame=1)
+cam.location.y = -5.2
+cam.keyframe_insert("location", frame=24)
+blend = os.path.join(OUT, "cena.blend")
+assert g["comparar_snapshot"]()["tem_snapshot"] is False
+assert g["salvar_com_copia"](blend, "inicial")["copia"] is None
+assert not g["comparar_snapshot"]()["mudou"], g["comparar_snapshot"]()["relatorio"]
+bpy.data.objects["carro"].location.x += 0.30
+bpy.data.objects.remove(bpy.data.objects["bancada"], do_unlink=True)
+cam.data.lens = 50
+bpy.context.view_layer.update()
+c = g["comparar_snapshot"]()
+assert c["removidos"] == ["bancada"], c["relatorio"]
+assert any("movido 0.300" in x for x in c["alterados"]["carro"]), c["relatorio"]
+assert any("ERA 'medido'" in x for x in c["alterados"]["carro"]), c["relatorio"]
+assert any("lente 35.0 -> 50.0" in x for x in c["alterados"]["CAM_S01"]), c["relatorio"]
+dela = g["tirar_snapshot"]("estado da pessoa")
+copia = g["salvar_com_copia"]()["copia"]
+assert copia and os.path.exists(copia)
+bpy.ops.wm.open_mainfile(filepath=blend)
+assert not g["comparar_snapshot"]()["mudou"]
+bpy.data.objects["carro"].location.x = 0.0
+bpy.context.view_layer.update()
+assert g["comparar_snapshot"]()["mudou"]
+g["restaurar"](dela, ["carro"])
+assert not g["comparar_snapshot"]()["mudou"], g["comparar_snapshot"]()["relatorio"]
+print("snapshot: detecta a edicao, guarda copia ao salvar, viaja no .blend e restaura")
+
 print("TUDO OK")

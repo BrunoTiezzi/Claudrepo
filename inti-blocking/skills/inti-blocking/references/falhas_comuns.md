@@ -1,0 +1,55 @@
+# Falhas comuns — sintoma, causa, o que fazer
+
+Procurar aqui antes de investigar do zero. Tudo abaixo apareceu de verdade nos testes
+da skill (Blender 4.4 e 5.3), salvo as linhas marcadas com `*`, que vêm da leitura do
+código e ainda não foram vistas acontecendo.
+
+Falhas de reconstrução de câmera têm tabela própria no fim de
+`references/reconstrucao.md`.
+
+## PASS_ID e cor
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| Gate reprova e a pior cor é "quase" um HEX da paleta (`#FFD500` no lugar de `#FFAA00`, `#898989` no lugar de `#404040`) | `object.color` gravada na mão, com o byte direto; o Workbench lê essa cor como linear | Dar a cor só pelo helper (`registrar` / `hex_para_rgba` convertem para linear) |
+| Gate reprova com dezenas de cores a ±1 nível do HEX (`#01FF01`, `#00FE00`) espalhadas pelo volume inteiro | Dither ligado | `config_pass_id()` de novo; conferir `render.dither_intensity == 0` |
+| Gate reprova com cores misturadas nas bordas dos volumes (~1 % do quadro no Blender 5; um terço ou mais no 4.4) | Anti-aliasing do render ligado | `config_pass_id()`; não mexer em `display.render_aa` depois |
+| Gate reprova com mais da metade do quadro fora do contrato | View transform AgX ou Filmic | `conferir_setup()`; voltar para Standard / look None |
+| `#FFFFFF` entre as cores estranhas | Objeto sem contrato na cena: `primitive_add` solto, ou objeto que a pessoa criou | Recriar pelo helper, ou registrar com `registrar(obj, categoria)`; se for da pessoa, perguntar antes |
+| Cor do MP4 não bate com o HEX (`#02FD03`) | Esperado: H.264 tem perda. ~80 % dos pixels saem exatos; bordas misturam | Não é falha. A prova do contrato é o PNG do gate |
+| Hero "ocupa 0 % do quadro" só no último frame | O move tira o hero de quadro no fim | Corrigir o move, ou passar `exigir=[]` se o shot é mesmo sem hero |
+| Legenda do prompt cita cor que não aparece no vídeo | Manifesto gerado sem `visiveis=` | `manifesto(shot, cena, visiveis=gate["visiveis"])` |
+| Dois renders exatamente iguais depois de uma mudança | A mudança não chegou: script antigo ainda no namespace, ou outro frame/câmera ativo | Colar o script de novo; conferir `scene.camera` e o frame |
+
+## Render e versão do Blender
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `TypeError: enum "basic_1.exr" not found` | Matcap mudou de nome no Blender 5; `passes.py` antigo | Usar o `passes.py` atual |
+| `AttributeError: 'FFmpegSettings' object has no attribute 'gop_size'` | `passes.py` antigo (o atributo é `gopsize`) | Usar o `passes.py` atual |
+| `AttributeError: 'Action' object has no attribute 'fcurves'` | Blender 5 tirou `action.fcurves`; `exportar_prompt.py` antigo | Usar o atual, que lê o move pela matriz da câmera |
+| `Couldn't open libEGL.so.1` ao renderizar em `blender -b` no Linux | Máquina sem bibliotecas de OpenGL; o Workbench precisa de GL mesmo em background | Instalar `libegl1` e o Mesa, ou renderizar na sessão com interface |
+| `O render terminou mas ... nao existe` `*` | Diretório de saída sem permissão, ou caminho relativo resolvido em outro lugar | Passar caminho absoluto em `dir_saida` |
+| Timeout do socket no MCP durante o render `*` | Animação longa numa chamada só | `render_shot_pass` por passe, em chamadas separadas |
+
+## Blocar
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `NameError: name 'registrar' is not defined` `*` | `paleta.py` não foi colado antes do `blocar.py` | Colar na ordem do SKILL.md |
+| Um helper passa a se comportar como outra função | Duas funções com o mesmo nome no namespace compartilhado (a última colada vence) | Não definir funções próprias com nome que a skill usa; colar de novo o script afetado |
+| `Faixa 'prop' esgotada` | Mais objetos com ID do que a faixa comporta | Fundir volumes num só, ou rebaixar secundários para `neutro` |
+| `HEX ... ja pertence a ...` | `hex_fixo` repetido | Usar o HEX que o objeto tinha no shot anterior, não o de outro |
+| `'medido' exige fonte` | `evidencia='medido'` sem `fonte` | Dizer de onde veio a medida; sem fonte, é `estimado` |
+| `conferir_setup()` acusa "escala ... dimensão mexida à mão" | Alguém escalou o bloco no viewport | Se foi a pessoa, confirmar a dimensão com ela e recriar pelo helper com os metros novos |
+| Distância ao hero do manifesto igual à distância até a origem | `exportar_prompt.py` antigo com bloco criado pelo `blocar.py` antigo | Usar os atuais; a distância sai do centro da caixa envolvente |
+
+## Cena que já existia
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| `SEM SNAPSHOT nesta cena` com objetos dentro | A cena é da pessoa e a skill nunca passou por ela | `tirar_snapshot()` antes de mexer; não recriar nada do que está lá |
+| `comparar_snapshot()` lista coisas que você não fez | A pessoa editou entre as sessões | Manter as edições e contar a ela o que foi visto |
+| Bloco voltou para o lugar antigo depois de rodar o blocking | Script rodado de novo por cima da edição da pessoa | `restaurar(snapshot, [nomes])` com o snapshot do estado dela |
+| Objeto `medido` aparece como "a medida pode não valer mais" | Foi movido ou redimensionado depois de medido | Confirmar com a pessoa; atualizar com `evidencia(obj, ...)` |
+| `get_scene_info` mostra objetos numa cena que devia estar vazia `*` | Arquivo errado aberto, ou cena de trabalho anterior | Não limpar: `comparar_snapshot()` e perguntar |
