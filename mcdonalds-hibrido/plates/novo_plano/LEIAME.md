@@ -24,3 +24,7 @@
 - Fundo da A2 sem pessoas e sem saco (referência para o Seedance não recusar por "pessoa real"): `f00_novo_a2_limpo.png`, job 5886a89c.
 - Seedance 2.6 video_edit, 720p, bitrate padrão, sem áudio: job d2d2c4a1 → `video/seedance26_rascunho_720p.mp4` (97 frames, 24 fps, 4,04 s). O modelo encolheu o tempo por igual; conformado para 102 frames a 23,976: `video/seedance26_rascunho_720p_102f.mp4`.
 - Overlay frame a frame com o filmado (`video/seedance26_rascunho_overlay.jpg`, frames 0/34/68/101): primeiro plano e push-in batem; fundo no layout do cliente em todo o clipe.
+
+## Final Seedance 2.6 1080p (22/12)
+- Mesma config do rascunho, 1080p, bitrate alto, sem áudio: job 13fc37b0 → `video/seedance26_final_1080p.mp4` (97 frames, 24 fps). Conformado para 102 frames a 23,976 (4,25 s): **`video/seedance26_final_1080p_102f.mp4`**. Overlay com o filmado: `video/seedance26_final_overlay.jpg` (frames 0/34/68/101) — primeiro plano e push-in batem; fundo estável no layout do cliente.
+- O primeiro plano (pessoas, copo, saco, balcão) é regerado pelo modelo; para o master, recortar o primeiro plano filmado e compor por cima deste fundo.
