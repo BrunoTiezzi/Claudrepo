@@ -10,6 +10,8 @@ bpy.ops.wm.open_mainfile(filepath=os.path.join(AQUI, os.environ.get("BLEND", "lo
 cx, cy, cz, rx, rz, lens = [float(v) for v in sys.argv[sys.argv.index("--") + 1:]]
 cam = bpy.data.objects.get("CAM_S04") or add_camera_shot(4, lens, (cx, cy, cz), (rx, 0, rz))
 cam.data.lens = lens
+if os.environ.get('SENSOR'):
+    cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = float(os.environ['SENSOR'])   # ex.: Alexa open gate cropado para 16:9 na largura inteira
 cam.location = (cx, cy, cz)
 cam.rotation_euler = (math.radians(rx), 0, math.radians(rz))
 

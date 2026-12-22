@@ -162,3 +162,8 @@ com peitoril a 1,0 m e topo a 2,3 m, bancada de apoio do lado da equipe e pratel
 - **Diretor escolheu a V2-E1** (`fundo/f00_v2_e1.png`, job 54377847) — D2 sem a bancada de inox no drive. É o frame que vai para o cliente e a referência para o Seedance.
 - Diretor: sacola igual à do balcão na janelinha do drive. V2-F1/F2 sobre a E1, jobs 2a857630 / a7aa8c6c; resto do quadro igual à E1 (0,9/255). F1: sacola no peitoril; F2: sacola no peitoril e um carro aparecendo lá fora. Detalhe: `fundo/f00_v2_f_check.jpg`.
 - **Diretor escolheu a V2-F2** (`fundo/f00_v2_f2.png`, job a7aa8c6c) — E1 + sacola no peitoril do drive + carro lá fora. É o frame para o cliente e a referência para o Seedance.
+
+## Layout do cliente (22/12) — versão 3
+- `refs/ref22-layout-cliente.webp`. Diretor: segue o cliente em tudo — 3 painéis retrato diferentes (McOferta, M + hambúrguer, McFlurry), luminárias amarelas de volta (2 pequenas sobre os caixas, 2 grandes sobre o balcão hero), cozinha com equipe de preto e boné (atendente do drive de vermelho), parede de fundo contínua de azulejo preto com o vão da cozinha com moldura de inox. Teto de madeira.
+- Cena `blocking/loja_S01_v3.py` → `loja_S01_v3.blend`, renders em `blocking/renders_v3/`. Paleta de props ampliada.
+- Frame v3 no enquadramento antigo (key_01): job 994c5850 (`fundo/f00_v3_a2.png`); job d7f0a4ec ficou na fila. Serve só de referência de look: o plano mudou (ver `plates/novo_plano/`).

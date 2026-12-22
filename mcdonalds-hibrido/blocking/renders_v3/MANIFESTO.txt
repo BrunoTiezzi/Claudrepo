@@ -1,0 +1,84 @@
+BLOCKING — S01 LOJA, SHOT 1
+Câmera: 35.0mm Super 35, altura 1.22m, distância 8.5m ao hero (balcao_hero_estudio), tilt -1°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#7A0026 — fig_cliente_espera_2
+#990033 — fig_cliente_pedido_2
+#AA00FF — fig_cliente_pedido_1
+#CC0044 — fig_cozinha_2
+#CC3300 — fig_cliente_espera_1
+#FF0000 — fig_drive
+#FF00AA — fig_cozinha_1
+#FF3366 — fig_cliente_porta
+#FF4400 — fig_cozinha_3
+#0000CC — moldura_inox_vao (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00AACC — monitor_pendurado (sheet @img2)
+#00FFFF — paineis_menu (sheet @img2)
+#3366CC — booths (sheet @img1)
+#33CCCC — drive_estacao (sheet @img2)
+#4488FF — luminarias_amarelas (sheet @img2)
+#5555FF — cozinha (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_drive (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+
+BLOCKING — S01 LOJA, SHOT 2
+Câmera: 18.0mm Super 35, altura 1.5m, distância 9.83m ao hero (balcao_hero_estudio), tilt -2°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#7A0026 — fig_cliente_espera_2
+#990033 — fig_cliente_pedido_2
+#AA00FF — fig_cliente_pedido_1
+#CC0044 — fig_cozinha_2
+#CC3300 — fig_cliente_espera_1
+#FF0000 — fig_drive
+#FF00AA — fig_cozinha_1
+#FF3366 — fig_cliente_porta
+#FF4400 — fig_cozinha_3
+#0000CC — moldura_inox_vao (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00AACC — monitor_pendurado (sheet @img2)
+#00FFFF — paineis_menu (sheet @img2)
+#3366CC — booths (sheet @img1)
+#33CCCC — drive_estacao (sheet @img2)
+#4488FF — luminarias_amarelas (sheet @img2)
+#5555FF — cozinha (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_drive (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+
+BLOCKING — S01 LOJA, SHOT 3
+Câmera: 35.0mm Super 35, altura 1.3m, distância 8.56m ao hero (balcao_hero_estudio), tilt +0°
+Legenda de cores (ver PASS_ID):
+#00CC44 — copo_ref
+#00FF00 — balcao_hero_estudio (sheet @img3)
+#7A0026 — fig_cliente_espera_2
+#990033 — fig_cliente_pedido_2
+#AA00FF — fig_cliente_pedido_1
+#CC0044 — fig_cozinha_2
+#CC3300 — fig_cliente_espera_1
+#FF0000 — fig_drive
+#FF00AA — fig_cozinha_1
+#FF3366 — fig_cliente_porta
+#FF4400 — fig_cozinha_3
+#0000CC — moldura_inox_vao (sheet @img2)
+#0066FF — balcoes_computador (sheet @img2)
+#00AACC — monitor_pendurado (sheet @img2)
+#00FFFF — paineis_menu (sheet @img2)
+#3366CC — booths (sheet @img1)
+#33CCCC — drive_estacao (sheet @img2)
+#4488FF — luminarias_amarelas (sheet @img2)
+#5555FF — cozinha (sheet @img2)
+#CC8800 — janelao_vidro (sheet @img1)
+#FF6600 — porta_saida (sheet @img2)
+#FFAA00 — parede_tijolo_preto (sheet @img2)
+#FFD966 — janela_drive (sheet @img2)
+#FFFF00 — M_amarelo (sheet @img1)
+

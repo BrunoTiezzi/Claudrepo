@@ -14,7 +14,7 @@ import bpy
 PALETA = {
     "hero":        ["#00FF00", "#00CC44", "#66FF00", "#00FF99"],
     "personagem":  ["#FF0000", "#FF00AA", "#CC0044", "#FF4400", "#AA00FF", "#990033", "#CC3300", "#7A0026", "#FF3366", "#B30059"],
-    "prop":        ["#0066FF", "#00FFFF", "#0000CC", "#4488FF", "#00AACC", "#3366CC", "#66CCFF"],
+    "prop":        ["#0066FF", "#00FFFF", "#0000CC", "#4488FF", "#00AACC", "#3366CC", "#33CCCC", "#5555FF", "#0080B0", "#99BBFF", "#66CCFF"],
     "arquitetura": ["#FFAA00", "#FFFF00", "#CC8800", "#FFD966", "#E6CC00", "#B36B00"],
     "neutro":      ["#404040", "#808080", "#B0B0B0"],
     # croma real (tela/plate a substituir) NUNCA na faixa verde:

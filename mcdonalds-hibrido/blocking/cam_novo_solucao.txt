@@ -1,0 +1,1 @@
+8.11 -1.04 1.08 95.5 43.2 18 sensor=27.99 (ARRI Alexa 35 Xtreme open gate, crop 16:9 na largura inteira)
