@@ -7,3 +7,4 @@
 - **C1/C2 (B1 com bokeh mais forte)**: jobs e9d1b5db / 2ba37ab0 — fundo bem desfocado com bokeh dos spots e janelas, figurantes como silhuetas suaves (sentados no booth, andando, no totem), M no vidro, luz quente de fim de tarde. Overlay `copo_loja_c_overlay.jpg`.
 - Diretor: o M tem que ser adesivo no vidro; na C1 ele cobria uma figurante (`refs/ref25-copo-M-sobre-figurante.png`).
 - D1/D2 (sobre a C1): jobs 3c003932 / 760c5120 — M como adesivo amarelo chapado no vidro da entrada, figurantes (moça de verde) passando na frente dele; resto igual à C1. Conferência: `copo_loja_d_check.jpg` (C1 × D1 × D2 recortados + D1 inteira).
+- **Diretor escolheu a D2** (`copo_loja_d2.png`, job 760c5120) como frame do plano do copo na loja. Próximo: Seedance quando chegar o vídeo deste plano.
