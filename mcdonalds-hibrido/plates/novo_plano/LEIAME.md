@@ -7,3 +7,8 @@
 - Solução (`blocking/solve_cam_novo.py`, balcão fixo em 2,85 m, lente/sensor fixos): cam x 8,11 y −1,04 z 1,08, rx 95,5°, rz 43,2°, erro ~9,5 px nas quinas do balcão. Arquivo `blocking/cam_novo_solucao.txt`.
 - Render: `SENSOR=27.99 BLEND=loja_S01_v3_novo.blend RDIR=renders_novo LEXT=0 python3 cam_plate.py -- 8.11 -1.04 1.08 95.5 43.2 18` (cenário v3 do layout do cliente). Conferência: `blocking/renders_novo/CHECK_novo.jpg` (frame, overlay do balcão, clay completo e fundo).
 - Falta: o vídeo deste plano (para o Seedance) e o frame inicial fotorreal nesta câmera.
+
+## Frame inicial fotorreal (22/12)
+- Seedream 5.5 (CLI, conta newfactory), referências: key_00 (bcf87818), clay da câmera nova (b8ad0f06), look v3 (206e097b), layout do cliente (b17b2b73).
+- A1 (job ea280e1d): copiou o enquadramento antigo (balcão até a borda, sem o atendente com o copo) — descartada.
+- **A2 (job df962cd3): alinhada com key_00** — balcão com a ponta em quadro, saco, rapaz andando e atendente com o copo no lugar; fundo no layout do cliente (painéis McOferta / M + hambúrguer / McFlurry, vão da cozinha com moldura de inox e equipe de preto, luminárias amarelas, monitor inclinado, drive-thru à esquerda com sacola e carro). `f00_novo_a2.png`, overlay `f00_novo_a_overlay.jpg`.
