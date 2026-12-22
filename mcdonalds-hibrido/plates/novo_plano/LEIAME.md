@@ -12,3 +12,4 @@
 - Seedream 5.5 (CLI, conta newfactory), referências: key_00 (bcf87818), clay da câmera nova (b8ad0f06), look v3 (206e097b), layout do cliente (b17b2b73).
 - A1 (job ea280e1d): copiou o enquadramento antigo (balcão até a borda, sem o atendente com o copo) — descartada.
 - **A2 (job df962cd3): alinhada com key_00** — balcão com a ponta em quadro, saco, rapaz andando e atendente com o copo no lugar; fundo no layout do cliente (painéis McOferta / M + hambúrguer / McFlurry, vão da cozinha com moldura de inox e equipe de preto, luminárias amarelas, monitor inclinado, drive-thru à esquerda com sacola e carro). `f00_novo_a2.png`, overlay `f00_novo_a_overlay.jpg`.
+- **Diretor aprovou a A2** (job df962cd3) como frame inicial do clipe novo. Próximo: Seedance 2.6 video_edit quando chegar o vídeo do clipe.
