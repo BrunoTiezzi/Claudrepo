@@ -12,3 +12,8 @@
 ## Vídeo do copo (22/12) — câmera presa no copo
 - Original: `bebendo_leve00667658.mov` (ProRes 1920×1080, 23,976 fps, 109 frames, 4,55 s) fora do git; cópia de trabalho `copo_take.mp4`. Rig preso no copo: o copo fica fixo no quadro e o mundo gira/inclina atrás (o quadro branco do estúdio gira).
 - Rascunho Seedance 2.6 video_edit 720p (newfactory, media be2d56f5, referência D2 760c5120): job 0d7fc34e → `video/copo_seedance26_rascunho_720p.mp4` (105 frames, 24 fps, 4,38 s); conformado para 109 frames a 23,976: `video/copo_seedance26_rascunho_720p_109f.mp4`. Comparação com o filmado (frames 0/27/54/81/108): `video/copo_rascunho_vs_filmado.jpg`. Primeiro plano igual ao filmado; o salão gira junto com o giro do estúdio; bokeh presente, mas os figurantes ainda legíveis.
+- **Final 1080p (salão 1, bokeh mais forte)**: job e3edd5b0 → `video/copo_seedance26_final_1080p.mp4` (105 frames); conformado `video/copo_seedance26_final_1080p_109f.mp4` (109 frames, 23,976). Comparação `video/copo_final_vs_filmado.jpg`.
+
+## Versão com o salão 2 (`refs/ref26-loja-salao-janelas-rua.webp`, upload 88bb6091)
+- E1/E2 (sobre a D2): jobs 889df536 / 505eb10b — janelões para a avenida, OSB, divisória de ripas, banco amarelo, bancada alta, luminárias de papel, M adesivado no vidro. Figurantes ainda soltos.
+- Diretor: manter os figurantes, alguns sentados juntos comendo e um andando ao fundo. F1/F2 (sobre a E1 + `ref24`): jobs c167d455 / d0948ee7. **F1**: quatro sentados juntos comendo no banco amarelo à esquerda, um andando ao fundo. F2: dois grupos à mesa + um andando, figurantes mais nítidos. `copo_loja2_f_sheet.jpg`.
