@@ -18,3 +18,9 @@
 - Original: `Take1_Mac00537447.mov` (ProRes, 1920×1080, 23,976 fps, 102 frames, 4,25 s, ~99 MB) — fica fora do git; cópia de trabalho `take1.mp4` (H.264 CRF 14, sem áudio).
 - O frame 0 do vídeo bate com `key_00.png` no balcão e na câmera (as pessoas estão alguns instantes defasadas): a câmera resolvida vale para o clipe.
 - Seedance: o 2.6 só está no conector MCP do Higgsfield (que estava na conta privada); a CLI na newfactory só tem até o 2.5. Diretor vai reconectar o conector na newfactory para rodar o 2.6 em 720p como rascunho.
+
+## Rascunho Seedance 2.6 (22/12)
+- Conector MCP do Higgsfield reconectado na newfactory (workspace a0195632). Vídeo enviado: media c8aa147c (take1.mp4).
+- Fundo da A2 sem pessoas e sem saco (referência para o Seedance não recusar por "pessoa real"): `f00_novo_a2_limpo.png`, job 5886a89c.
+- Seedance 2.6 video_edit, 720p, bitrate padrão, sem áudio: job d2d2c4a1 → `video/seedance26_rascunho_720p.mp4` (97 frames, 24 fps, 4,04 s). O modelo encolheu o tempo por igual; conformado para 102 frames a 23,976: `video/seedance26_rascunho_720p_102f.mp4`.
+- Overlay frame a frame com o filmado (`video/seedance26_rascunho_overlay.jpg`, frames 0/34/68/101): primeiro plano e push-in batem; fundo no layout do cliente em todo o clipe.
