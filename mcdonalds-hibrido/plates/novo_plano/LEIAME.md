@@ -13,3 +13,8 @@
 - A1 (job ea280e1d): copiou o enquadramento antigo (balcão até a borda, sem o atendente com o copo) — descartada.
 - **A2 (job df962cd3): alinhada com key_00** — balcão com a ponta em quadro, saco, rapaz andando e atendente com o copo no lugar; fundo no layout do cliente (painéis McOferta / M + hambúrguer / McFlurry, vão da cozinha com moldura de inox e equipe de preto, luminárias amarelas, monitor inclinado, drive-thru à esquerda com sacola e carro). `f00_novo_a2.png`, overlay `f00_novo_a_overlay.jpg`.
 - **Diretor aprovou a A2** (job df962cd3) como frame inicial do clipe novo. Próximo: Seedance 2.6 video_edit quando chegar o vídeo do clipe.
+
+## Vídeo do clipe (22/12)
+- Original: `Take1_Mac00537447.mov` (ProRes, 1920×1080, 23,976 fps, 102 frames, 4,25 s, ~99 MB) — fica fora do git; cópia de trabalho `take1.mp4` (H.264 CRF 14, sem áudio).
+- O frame 0 do vídeo bate com `key_00.png` no balcão e na câmera (as pessoas estão alguns instantes defasadas): a câmera resolvida vale para o clipe.
+- Seedance: o 2.6 só está no conector MCP do Higgsfield (que estava na conta privada); a CLI na newfactory só tem até o 2.5. Diretor vai reconectar o conector na newfactory para rodar o 2.6 em 720p como rascunho.
