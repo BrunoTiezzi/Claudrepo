@@ -28,3 +28,4 @@
 ## Final Seedance 2.6 1080p (22/12)
 - Mesma config do rascunho, 1080p, bitrate alto, sem áudio: job 13fc37b0 → `video/seedance26_final_1080p.mp4` (97 frames, 24 fps). Conformado para 102 frames a 23,976 (4,25 s): **`video/seedance26_final_1080p_102f.mp4`**. Overlay com o filmado: `video/seedance26_final_overlay.jpg` (frames 0/34/68/101) — primeiro plano e push-in batem; fundo estável no layout do cliente.
 - O primeiro plano (pessoas, copo, saco, balcão) é regerado pelo modelo; para o master, recortar o primeiro plano filmado e compor por cima deste fundo.
+- (22/12) Por engano, relight da A2 com fundo em alta luz: B1/B2 (b8a8a546 / a1d1a5f8) e C1/C2 (6157c7cd / e60c7d17). O pedido era para a cena do copo; ficam só como teste.
