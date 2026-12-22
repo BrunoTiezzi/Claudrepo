@@ -8,3 +8,7 @@
 - Diretor: o M tem que ser adesivo no vidro; na C1 ele cobria uma figurante (`refs/ref25-copo-M-sobre-figurante.png`).
 - D1/D2 (sobre a C1): jobs 3c003932 / 760c5120 — M como adesivo amarelo chapado no vidro da entrada, figurantes (moça de verde) passando na frente dele; resto igual à C1. Conferência: `copo_loja_d_check.jpg` (C1 × D1 × D2 recortados + D1 inteira).
 - **Diretor escolheu a D2** (`copo_loja_d2.png`, job 760c5120) como frame do plano do copo na loja. Próximo: Seedance quando chegar o vídeo deste plano.
+
+## Vídeo do copo (22/12) — câmera presa no copo
+- Original: `bebendo_leve00667658.mov` (ProRes 1920×1080, 23,976 fps, 109 frames, 4,55 s) fora do git; cópia de trabalho `copo_take.mp4`. Rig preso no copo: o copo fica fixo no quadro e o mundo gira/inclina atrás (o quadro branco do estúdio gira).
+- Rascunho Seedance 2.6 video_edit 720p (newfactory, media be2d56f5, referência D2 760c5120): job 0d7fc34e → `video/copo_seedance26_rascunho_720p.mp4` (105 frames, 24 fps, 4,38 s); conformado para 109 frames a 23,976: `video/copo_seedance26_rascunho_720p_109f.mp4`. Comparação com o filmado (frames 0/27/54/81/108): `video/copo_rascunho_vs_filmado.jpg`. Primeiro plano igual ao filmado; o salão gira junto com o giro do estúdio; bokeh presente, mas os figurantes ainda legíveis.
