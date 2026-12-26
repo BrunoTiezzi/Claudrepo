@@ -43,7 +43,7 @@ def mat(nome, cor=None, rug=.5, nor=None, forca=1.0, metal=0.0, emis=None, alpha
         nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
     m.use_backface_culling = culling
     if hasattr(m, "use_backface_culling_shadow"): m.use_backface_culling_shadow = False
-    if alpha < 1 and hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED" if alpha < .5 else "DITHERED"
+    if alpha < 1 and hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED" if nome == "vidro" else "DITHERED"      # so o copo: vidro de janela BLENDED bloqueia a luz rebatida da sonda
     _mats[nome] = m; return m
 
 def lin(c): return tuple((v/255/12.92 if v/255 <= .04045 else ((v/255+.055)/1.055)**2.4) for v in c)

@@ -1,22 +1,29 @@
 # Sala de TV, 5 x 5 m
 
-- `sala_tv.blend`: Blender 4.5, EEVEE, texturas embutidas, luz indireta ja assada (objeto `Sonda_indireta`).
-- `unreal/sala_tv.glb`: geometria + materiais + texturas. `unreal/sala_tv.fbx`: so geometria; texturas em `unreal/texturas`.
-- `medidas.md`: tamanho de cada objeto e como se sabe. `luzes.txt`: posicao, cor e energia de cada luz.
+- `sala_tv.blend`: Blender 4.5, EEVEE, texturas embutidas, luz indireta ja assada.
+- `sala_tv_unreal_glb.zip`: um arquivo so, com geometria, materiais e texturas. **Comecar por este.**
+- `sala_tv_unreal_fbx.zip`: FBX + texturas soltas, para montar os materiais a mao. Traz tambem os scripts.
+- `medidas.md`: tamanho de cada objeto e como se sabe. `luzes_unreal.txt`: luzes em cm, nos eixos do Unreal.
 
-## No Blender
-Cameras na colecao CAMS: CAM_REF repete a foto; ela fica fora da sala, atras de duas paredes que so aparecem pelo lado de dentro.
-Colecoes: ARQ, CORTINA, MOVEIS, OBJETOS, QUADROS, LUZ_DIA, LUZ_PRATICAS (abajur e globo, desligadas), EXTERIOR, BLOQUEIO_LUZ.
-Mudou a luz ou moveu movel grande: selecionar `Sonda_indireta` e assar de novo (Object Data > Bake > Bake Light Cache).
+**Nada disto foi aberto no Unreal ainda.** A conferencia foi reabrir GLB e FBX no Blender: 59 objetos, tamanhos iguais, texturas ligadas.
 
-Camadas de uso (poeira, dedos, desgaste): nodes com rotulo `realismo` em cada material, so no .blend.
-Para mudar a dose: `scripts/uso.py`, tabela USO, e rodar `construir.py` com SALA_USO=1.
+## Texturas
+Cada objeto tem um material (`MA_...`) e tres imagens, ja com poeira, dedos e desgaste:
+`_BC` cor (sRGB) | `_ORM` G = rugosidade, B = metal (desligar sRGB) | `_N` normal (na pasta solta, padrao DirectX do Unreal; no GLB, OpenGL, que e o do glTF).
+Piso, parede da TV e sofa em 4K; moveis em 2K; o resto em 1K ou 512. A UV nao se sobrepoe: serve de lightmap.
 
 ## No Unreal
-O pacote sai da mesma cena, com os moveis desalinhados igual, mas SEM as camadas de uso: elas nao exportam.
-Refazer: luz; vidros; cortina e cupula do abajur (translucidez nao passa: usar Two Sided Foliage); o verniz (clear coat). Paredes sao de uma face.
-Conferir a escala na importacao: Movel_TV tem 0,925 m de largura.
-Exterior e so um cartao com foto: trocar se a camera andar perto da janela.
+1. Projeto UE5: arrastar o `.glb` para o Content Browser e a cena para o nivel.
+2. **Escala:** Movel_TV tem de medir 92,5 cm de largura.
+3. **Luz:** refazer pelas posicoes de `luzes_unreal.txt`. As intensidades sao proporcao, nao valor.
+4. **Refazer materiais:** Copo, Janela_vidro, Janela_2_vidro (vidro) e as duas cortinas (Two Sided Foliage, para o sol acender o pano).
+5. **Paredes:** sao de uma face, visiveis so por dentro. Sul e Oeste (`_removivel`) nao tem espessura: se vazar luz no Lumen, por um bloco atras.
+6. `Exterior_cartao` e so uma foto emissiva: trocar se a camera andar perto da janela.
+
+## No Blender
+CAM_REF repete a foto; CAM_POV tem o movimento de 4 s. Colecao LUZ_REBOTE_EEVEE: rebatedores que so o EEVEE precisa; desligar no Cycles.
+Mudou a luz ou moveu movel grande: assar de novo a `Sonda_indireta`, com os rebatedores desligados.
+Para mudar a dose de sujeira: `scripts/uso.py`, tabela USO; depois `construir.py` (SALA_USO=1) e `assar_texturas.py`.
 
 ## Antes de filmar
 As fotos dos porta-retratos sao recortes da referencia, em baixa resolucao: trocar por fotos liberadas.

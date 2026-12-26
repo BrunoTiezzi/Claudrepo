@@ -16,6 +16,12 @@ for n, p_, e_, r_ in (("Pratica_abajur", P(-.32, -.58, 1.10), 28, .05), ("Pratic
     o = luz(n, "POINT", p_, P(0, 0, 0), e_, (1, .66, .36), shadow_soft_size=r_); col("LUZ_DIA").objects.unlink(o); col("LUZ_PRATICAS").objects.link(o); o.hide_render = o.hide_viewport = True
 S.camera = camera("CAM_REF", P(-5.564, -5.181, 1.294), -4.6, 44.54, 39.4); S.camera.rotation_euler = (S.camera.rotation_euler.to_matrix() @ Matrix.Rotation(math.radians(-.66), 3, "Z")).to_euler()
 camera("CAM_S01_interna_24mm", P(-4.6, -4.45, 1.35), -5, 44, 24); camera("CAM_S02_TV_35mm", P(-1.9, -4.7, 1.15), -4, 6, 35); camera("CAM_S03_sofa_24mm", P(-3.55, -.62, 1.50), -13, 133, 24)
+# Rebatedores so para o EEVEE: a luz indireta dele nao alcanca o lado do sofa. Calibrados contra o Cycles (160 amostras).
+# Desligar a colecao LUZ_REBOTE_EEVEE no Cycles e no Unreal, que ja calculam o rebote.
+for n, p_, a_, sx, sy, e_ in (("Rebote_teto", (.2, -.2, 2.68), (.2, -.2, 0), 4.2, 4.2, 52), ("Rebote_oeste", (-2.4, -1.6, 1.5), (1.5, .6, .9), 2.6, 2.0, 22)):
+    o = luz(n, "AREA", p_, a_, e_, (1, .80, .54), shape="RECTANGLE", size=sx, size_y=sy, specular_factor=0); col("LUZ_DIA").objects.unlink(o); col("LUZ_REBOTE_EEVEE").objects.link(o)
+for o in bpy.data.objects:
+    if "removivel" in o.name: o.visible_camera = False      # no Cycles a camera de fora tambem enxerga a sala
 d = bpy.data.lightprobes.new("Sonda_indireta", "VOLUME"); o = bpy.data.objects.new("Sonda_indireta", d); col("LUZ_DIA").objects.link(o); o.location = (0, 0, PD/2); o.scale = (C-.06, C-.06, PD/2-.05)
 d.resolution_x = d.resolution_y = 12; d.resolution_z = 7; d.bake_samples = 512; d.surfel_density = 12; d.clamp_direct = 0; d.capture_world = True; d.capture_emission = True; d.intensity = .85
 ids = [x.identifier for x in S.render.bl_rna.properties["engine"].enum_items]; S.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in ids else "BLENDER_EEVEE"
