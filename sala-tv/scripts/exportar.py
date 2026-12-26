@@ -7,6 +7,11 @@ import numpy as np
 from mathutils import Vector
 f, out, assado = sys.argv[sys.argv.index("--")+1:][:3]; bpy.ops.wm.open_mainfile(filepath=os.path.abspath(f)); D = bpy.data; out = os.path.abspath(out); T = os.path.join(out, "texturas"); os.makedirs(T, exist_ok=True)
 malhas = [o for o in D.objects if o.type == "MESH"]; antes = {o.name: tuple(round(v, 3) for v in o.dimensions) for o in malhas}
+for m in D.materials:                          # vidro fino e mistura de shaders: sem isto exporta branco e opaco
+    if m.name.startswith("M_vidro") and m.use_nodes:
+        t = m.node_tree; p = next((n for n in t.nodes if n.type == "BSDF_PRINCIPLED"), None); s = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
+        if p and s.inputs[0].is_linked and s.inputs[0].links[0].from_node != p and s.inputs[0].links[0].from_node.type == "MIX_SHADER" and not any(l.from_node == p for i in s.inputs[0].links[0].from_node.inputs for l in i.links):
+            t.links.new(p.outputs[0], s.inputs[0]); p.inputs["Alpha"].default_value = .14; p.inputs["Roughness"].default_value = .03; m.blend_method = "BLEND"
 bpy.ops.export_scene.gltf(filepath=os.path.join(out, "sala_tv.glb"), export_format="GLB", export_apply=True, export_cameras=True, export_lights=False, export_extras=True, export_image_format="AUTO")
 bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in malhas]
 bpy.ops.export_scene.fbx(filepath=os.path.join(out, "sala_tv.fbx"), use_selection=True, apply_unit_scale=True, mesh_smooth_type="FACE", path_mode="STRIP", use_custom_props=True, bake_anim=False, use_tspace=False)

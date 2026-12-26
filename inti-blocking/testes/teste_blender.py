@@ -20,7 +20,7 @@ SCRIPTS = os.path.join(AQUI, "..", "skills", "inti-blocking", "scripts")
 OUT = tempfile.mkdtemp(prefix="inti_blocking_teste_")
 g = {"__name__": "sessao"}
 for f in ("setup_cena", "paleta", "blocar", "passes", "verificar",
-          "exportar_prompt", "snapshot", "camera_de_ref", "realismo"):
+          "exportar_prompt", "snapshot", "camera_de_ref", "realismo", "comparar_foto"):
     exec(compile(open(os.path.join(SCRIPTS, f + ".py"), encoding="utf-8").read(), f, "exec"), g)
 
 
@@ -250,5 +250,54 @@ assert cam.matrix_world == cam_antes
 r = g["verificar_id"](g["render_still"](1, os.path.join(OUT, "uso"), 1)[1])
 assert r["ok"] and {"#00FF00", "#0066FF"} <= set(r["visiveis"]), r
 print("cenario realista: camadas so onde devem, PASS_ID continua exato, flutuando e pego")
+
+# 10. comparar_foto: acha trama forte, dobra fraca e cor; pelo, trama e abrigo nao estragam o contrato
+import numpy as np
+rng = np.random.default_rng(3)
+liso = g["_borrar"](rng.normal(size=(240, 360)).astype(np.float32), 9)
+liso = np.repeat((.5 + .06 * liso / liso.std())[..., None], 3, 2)
+fio = np.repeat((.10 * np.sign(np.sin(np.arange(360) * 2.1)))[None, :, None].repeat(240, 0), 3, 2)
+arq = {}
+for nome, a in (("foto", liso), ("trama", liso + fio), ("chapado", liso * 0 + .5), ("azul", liso * np.array([.8, .9, 1.2]))):
+    arq[nome] = os.path.join(OUT, nome + ".png")
+    g["_gravar"](a.astype(np.float32), arq[nome])
+reg = {"r": (20, 20, 340, 220)}
+mede = lambda n, **k: g["comparar_foto"](arq["foto"], arq[n], reg, **k)["r"]
+igual = mede("foto")
+assert igual["diz"] == "dentro" and max(abs(v) for v in igual["db"]) < .01 and igual["contraste"] == 1, igual
+assert "trama" in mede("trama")["diz"], mede("trama")
+assert "faltam" in mede("chapado")["diz"], mede("chapado")
+assert "matiz" in mede("azul", folha=os.path.join(OUT, "folha.png"))["diz"], mede("azul")
+assert os.path.getsize(os.path.join(OUT, "folha.png")) > 1000
+g["_gravar"](liso[::2, ::2].astype(np.float32), arq["trama"])
+try:
+    mede("trama")
+    raise SystemExit("aceitou render menor que a foto")
+except ValueError:
+    pass
+pano = bpy.data.materials.new("pano")
+pano.use_nodes = True
+nt = pano.node_tree
+bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+im = nt.nodes.new("ShaderNodeTexImage")
+im.image = bpy.data.images.load(arq["foto"])
+nt.links.new(im.outputs[0], bsdf.inputs["Base Color"])
+nm = nt.nodes.new("ShaderNodeNormalMap")
+nm.inputs["Strength"].default_value = 1.0
+nt.links.new(nm.outputs[0], bsdf.inputs["Normal"])
+px = g["pixel_em_metros"](cam, 3.0)
+assert abs(px - 3.0 * cam.data.sensor_width / cam.data.lens / 1920) < 1e-9
+assert g["trama_na_distancia"](pano.copy(), .05, px) == 1.0, "apagou trama que se ve"
+rug = bsdf.inputs["Roughness"].default_value
+fica = g["trama_na_distancia"](pano, .0006, px)
+assert abs(fica - .15) < 1e-6 and abs(nm.inputs["Strength"].default_value - .15) < 1e-6 and bsdf.inputs["Roughness"].default_value > rug
+assert g["trama_na_distancia"](pano, .0006, px) == fica and abs(nm.inputs["Strength"].default_value - .15) < 1e-6, "apagou duas vezes"
+g["pelo"](pano)
+g["vestir"](pano, abrigo=.6, sujeira=.3)
+carro.data.materials.clear()
+carro.data.materials.append(pano)
+r = g["verificar_id"](g["render_still"](1, os.path.join(OUT, "pano"), 1)[1])
+assert r["ok"] and "#00FF00" in r["visiveis"], r
+print("comparar_foto acha trama, falta de dobra e cor; tecido e abrigo nao tocam no PASS_ID")
 
 print("TUDO OK")

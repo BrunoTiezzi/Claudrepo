@@ -16,8 +16,8 @@ def tapete():
     fx=np.hypot(*np.meshgrid(fftfreq(S),fftfreq(S)))
     def banda(f0,bw): n=np.real(ifft2(fft2(g.normal(size=(S,S)))*np.exp(-((fx-f0)/bw)**2))); return n/n.std()
     tufo=banda(.075,.03); fino=banda(.2,.08); mancha=banda(0,.004); med=banda(.012,.008)
-    h=tufo*.55+fino*.3; v=1+.12*tufo+.09*fino+.05*mancha+.04*med
-    sv(v[...,None]*np.array([146,108,80])*np.array([1,1,1]),"tapete_cor")
+    h=tufo*.55+fino*.3; v=1+.19*tufo+.12*fino+.05*mancha+.04*med
+    sv(v[...,None]*np.array([122,94,74])*np.array([1,1,1]),"tapete_cor")
     k=.55; dx=(np.roll(h,-1,1)-np.roll(h,1,1))*k; dy=(np.roll(h,-1,0)-np.roll(h,1,0))*k; n=np.dstack([-dx,dy,np.ones_like(h)]); n/=np.linalg.norm(n,axis=2,keepdims=True); sv((n*.5+.5)*255,"tapete_normal")
 def ext():
     im=Image.open("src/exterior.jpg").convert("RGB").crop((250,1150,4050,2450)); im=im.filter(ImageFilter.GaussianBlur(3)); a=np.asarray(im,float)/255
@@ -33,7 +33,7 @@ def fotos():
         im=ref.transform((w,h),Image.QUAD,(*tl,*bl,*br,*tr),Image.BICUBIC).crop((int(w*ix),int(h*iy),int(w*(1-ix)),int(h*(1-iy))))
         a=np.asarray(im.filter(ImageFilter.UnsharpMask(5,90,2)),float); L=a.mean(2,keepdims=True); s=.9 if k=="mesinha" else .28
         L=(L-L.min())/(L.max()-L.min())*225+12; a=(a-a.mean(2,keepdims=True))*s+L*np.array([1.0,.965,.89]); a+=np.random.default_rng(1).normal(0,5,L.shape); sv(a,"foto_"+k)
-jobs=[(tint,"teak_veneer",(128,76,40),"teca",1.35),(tint,"walnut_veneer",(84,45,27),"nogueira",1.2),(tint,"wood_floor",(98,60,38),"piso",1.25),(tint,"rough_linen",(178,170,148),"linho",1.7,.0),(tint,"beige_wall_001",(190,170,142),"parede",1.0,.2),(rough,"teak_veneer",.33,"teca",.8),(rough,"walnut_veneer",.38,"nogueira",.8),(rough,"wood_floor",.36,"piso",1.0),(rough,"rough_linen",.85,"linho",.5),(nor,"teak_veneer","teca"),(nor,"walnut_veneer","nogueira"),(nor,"wood_floor","piso"),(nor,"rough_linen","linho"),(nor,"beige_wall_001","parede"),(nor,"cotton_jersey","tecido"),(tapete,),(ext,),(floral,),(papel,),(fotos,)]
+jobs=[(tint,"teak_veneer",(128,76,40),"teca",1.35),(tint,"walnut_veneer",(84,45,27),"nogueira",1.2),(tint,"wood_floor",(98,60,38),"piso",1.25),(tint,"rough_linen",(180,167,141),"linho",.38,.0),(tint,"teak_veneer",(98,44,24),"verniz",1.15),(tint,"beige_wall_001",(190,170,142),"parede",1.0,.2),(rough,"teak_veneer",.33,"teca",.8),(rough,"walnut_veneer",.38,"nogueira",.8),(rough,"wood_floor",.36,"piso",1.0),(rough,"rough_linen",.85,"linho",.5),(nor,"teak_veneer","teca"),(nor,"walnut_veneer","nogueira"),(nor,"wood_floor","piso"),(nor,"rough_linen","linho"),(nor,"beige_wall_001","parede"),(nor,"cotton_jersey","tecido"),(tapete,),(ext,),(floral,),(papel,),(fotos,)]
 with P(4) as p: [f.result() for f in [p.submit(j[0],*j[1:]) for j in jobs]]
 import glob
 fs=["teca_cor","nogueira_cor","piso_cor","linho_cor","parede_cor","tapete_cor","exterior","floral_cor","foto_grande","foto_menina","foto_noiva","foto_mesinha"]; m=Image.new("RGB",(1600,810))

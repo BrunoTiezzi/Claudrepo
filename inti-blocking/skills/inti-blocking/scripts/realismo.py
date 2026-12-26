@@ -6,6 +6,9 @@
 #
 #   marcar_arestas(obj)              -> atributos "quina" (convexo) e "canto" (concavo)
 #   vestir(mat, poeira=.3, ...)      -> camadas de uso na frente do Principled
+#   trama_na_distancia(mat, fio, px)  -> fio menor que o pixel vira aspereza, nao serrilha
+#   pelo(mat, ...)                   -> veludo, pelucia, tapete: escuro de frente, claro na borda
+#   pixel_em_metros(cam, dist)       -> tamanho do pixel naquela distancia
 #   desalinhar(objs, graus, mm)      -> ninguem alinha movel com regua
 #   desalinhar_grupo(base, filhos)   -> o que esta em cima acompanha o movel
 #   conferir_repouso(objs)           -> o que flutua ou afunda, em mm
@@ -16,6 +19,7 @@
 #   dedo    -> so muda a RUGOSIDADE, nunca a cor; so onde a mao alcanca
 #   risco   -> so aparece no reflexo: bump de 0,2 mm, nunca linha pintada
 #   desgaste-> so na quina convexa; sujeira so no canto concavo
+#   abrigo  -> po acumulado onde nada esfrega: vao, embaixo, atras (AO)
 #
 # Nao toca em object.color (contrato do PASS_ID) nem em camera. desalinhar
 # MOVE objeto: nunca em peca com evidencia 'medido' sem avisar, e sempre
@@ -71,7 +75,7 @@ class _NosUso:
 
 
 def vestir(mat, variacao=.25, poeira=0.0, dedos=0.0, riscos=0.0, desgaste=0.0, cor_desgaste=(.45, .27, .13),
-           sujeira=0.0, rodape=0.0, semente=0.0, cor_poeira=(.42, .385, .33)):
+           sujeira=0.0, rodape=0.0, semente=0.0, cor_poeira=(.42, .385, .33), abrigo=0.0, abrigo_m=.12):
     """Quantidades 0..1. Referencia: poeira .25 = limpo na semana passada,
     .6 = topo de estante; dedos .3 = mesa, .8 = controle remoto."""
     t = mat.node_tree; p = next((n for n in t.nodes if n.type == "BSDF_PRINCIPLED"), None)
@@ -89,6 +93,9 @@ def vestir(mat, variacao=.25, poeira=0.0, dedos=0.0, riscos=0.0, desgaste=0.0, c
         f = k.m("MULTIPLY", f, desgaste, True); cor = k.mist(f, cor, (*cor_desgaste, 1)); rug = k.m("ADD", rug, k.m("MULTIPLY", f, .22), True)
     if sujeira:
         f = k.m("MULTIPLY", k.m("MULTIPLY", k.n("Attribute", attribute_name="canto").outputs["Fac"], k.faixa(k.ruido(co, 30, 4), .3, .65, .25, 1)), sujeira, True); cor = k.mist(f, cor, (.05, .04, .03, 1))
+    if abrigo:                                               # saldo: junta onde e fechado, sai onde se esfrega (quina)
+        ao = k.n("AmbientOcclusion", {"Distance": abrigo_m}, samples=16).outputs["AO"]; f = k.m("MULTIPLY", k.faixa(ao, .80, .25), k.faixa(k.ruido(co, 19, 4), .25, .60, .45, 1)); f = k.m("MULTIPLY", f, k.m("SUBTRACT", 1.0, k.n("Attribute", attribute_name="quina").outputs["Fac"]))
+        f = k.m("MULTIPLY", f, abrigo, True); cor = k.mist(k.m("MULTIPLY", f, .55), cor, (.13, .11, .09, 1)); rug = k.m("ADD", rug, k.m("MULTIPLY", f, .30), True)
     if rodape:                                               # chute, vassoura, pano: os 50 cm de baixo
         z = k.n("SeparateXYZ", {0: geo.outputs["Position"]}).outputs[2]; f = k.m("MULTIPLY", k.m("MULTIPLY", k.faixa(z, .50, .03), k.faixa(k.ruido(co, 23, 4, .7), .44, .74)), rodape, True); cor = k.mist(k.m("MULTIPLY", f, .5), cor, (.16, .135, .11, 1))
     if dedos:                                                # so rugosidade
@@ -108,6 +115,50 @@ def vestir(mat, variacao=.25, poeira=0.0, dedos=0.0, riscos=0.0, desgaste=0.0, c
         cor = k.mist(f, cor, (*cor_poeira, 1)); rug = k.m("ADD", rug, k.m("MULTIPLY", f, .55), True); cw = p.inputs["Coat Weight"]
         if not cw.is_linked: k.liga(k.m("MULTIPLY", cw.default_value, k.m("SUBTRACT", 1.0, f)), cw)
     k.liga(cor, p.inputs["Base Color"]); k.liga(rug, p.inputs["Roughness"]); return mat
+
+
+def pixel_em_metros(cam, dist_m, largura_px=None):
+    """Largura de um pixel a `dist_m` da camera."""
+    r = bpy.context.scene.render; return dist_m * cam.data.sensor_width / cam.data.lens / (largura_px or r.resolution_x * r.resolution_percentage / 100)
+
+
+def trama_na_distancia(mat, fio_m, pixel_m, minimo=.15):
+    """Fio com menos de ~2 pixels nao se ve: serrilha, faz desenho ondulado e
+    pisca com a camera andando. Aqui ele se apaga ate a propria media, e o
+    relevo que some volta como rugosidade. `fio_m` = distancia entre fios;
+    `pixel_m` = pixel_em_metros na distancia MAIS PROXIMA em que a peca
+    aparece. `minimo` = quanto da trama fica. Rodar antes de vestir.
+    Devolve quanto ficou (1 = intacta)."""
+    t = mat.node_tree; p = next((n for n in t.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if p is None or "trama" in mat: return mat.get("trama", 1.0)
+    x = min(1.0, max(0.0, (fio_m / pixel_m - 1.5) / 2.5)); fica = max(minimo, x * x * (3 - 2 * x)); mat["trama"] = fica
+    if fica >= 1: return 1.0
+    k = _NosUso(t); some = 0.0
+    for n in t.nodes:
+        if n.type in ("NORMAL_MAP", "BUMP") and n.label != "realismo": f = n.inputs["Strength"].default_value; n.inputs["Strength"].default_value = f * fica; some = max(some, min(f, 1.5) * (1 - fica))
+    s = p.inputs["Base Color"]
+    if s.is_linked and s.links[0].from_node.type == "TEX_IMAGE" and s.links[0].from_node.image:
+        o = s.links[0].from_socket; im = s.links[0].from_node.image; v = np.empty(len(im.pixels), np.float32); im.pixels.foreach_get(v); v = v.reshape(-1, im.channels)[:, :3]
+        if im.colorspace_settings.name == "sRGB" and not im.is_float: v = np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4)
+        t.links.new(k.mist(fica, (*[float(c) for c in v.mean(0)], 1), o), s)
+    r = p.inputs["Roughness"]
+    if r.is_linked: t.links.new(k.m("ADD", r.links[0].from_socket, .12 * some, True), r)
+    else: r.default_value = min(1.0, r.default_value + .12 * some)
+    return fica
+
+
+def pelo(mat, borda=.5, fundo=.55, mao=.4, escala=7.0):
+    """Veludo, pelucia, tapete alto. De frente se olha para dentro dos fios
+    (escuro); de lado, para o corpo deles (claro). `mao` = faixas onde o pelo
+    foi empurrado. Rodar antes de vestir. O termo depende do angulo de visao:
+    nao assa em textura; no Unreal usar o modelo Cloth."""
+    t = mat.node_tree; p = next((n for n in t.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if p is None or mat.get("pelo"): return mat
+    mat["pelo"] = 1; k = _NosUso(t); s = p.inputs["Base Color"]; cor = s.links[0].from_socket if s.is_linked else tuple(s.default_value); obj = k.n("TexCoord").outputs["Object"]
+    # a mao nao pinta: inclina o fio. O ruido entorta a normal que decide "de frente ou de lado"
+    onda = k.ruido(k.mapa(obj, (1, 1, .45), (.3, .2, .5)), escala, 1.5, .4); b = k.n("Bump", {"Strength": min(1, mao), "Distance": .35 / escala, "Height": k.faixa(onda, .40, .60)})
+    lado = k.m("POWER", k.n("LayerWeight", {0: .5, 1: b.outputs[0]}).outputs["Facing"], 1.25); f = k.m("ADD", 1 - fundo, k.m("MULTIPLY", lado, fundo + 2 * borda)); h = k.n("HueSaturation", {"Value": k.m("MAXIMUM", f, .15), "Color": cor}); t.links.new(h.outputs[0], s)
+    p.inputs["Sheen Weight"].default_value = max(p.inputs["Sheen Weight"].default_value, .35 * borda); p.inputs["Sheen Roughness"].default_value = .35; p.inputs["Specular IOR Level"].default_value = .15; return mat
 
 
 def desalinhar(objs, graus=1.2, mm=6.0, semente=1):

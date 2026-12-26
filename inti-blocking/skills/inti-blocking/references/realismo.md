@@ -19,6 +19,21 @@ foto disto mostraria de verdade?* E então comparar com uma foto real.
 4. Peças grandes, depois pequenas, depois a camada de uso. Uso é trabalho próprio, não sobra.
 5. Rodadas de conferência (abaixo). No mínimo três.
 
+## Pano que cai e pano que estica
+
+O que denuncia é o ritmo, não a falta de dobra.
+
+- **Cortina:** nunca uma onda de passo constante. Cada dobra tem largura própria (variação de
+  3 a 5 vezes entre a mais estreita e a mais larga); estreita é rasa, larga é funda; o ritmo muda
+  na descida, então dobras se juntam e se abrem. No varão, franzido miúdo que some em 20 cm.
+- **Voil contra a luz:** onde o pano fica de lado para a janela, a luz atravessa mais fio e ele
+  escurece e esquenta. É isso que desenha a dobra. Pôr como cor por vértice, `exp(-k·(1/cos − 1))`,
+  com k maior no azul.
+- **Estofado:** divisão de almofada é sulco estreito (~15 mm), com repuxo de 3 a 4 mm perto dele e
+  onda larga de 3 mm no resto. A malha precisa de um ponto a cada 4 mm no sulco, senão ele vira
+  uma faixa mole.
+- Conferir se o pano não fura varão, peitoril e móvel.
+
 ## Modelagem
 
 | Regra | Valor de partida |
@@ -30,7 +45,7 @@ foto disto mostraria de verdade?* E então comparar com uma foto real.
 | Tapete tem fio | tufos a cada ~3,6 mm, ~9 mm de altura, mais baixos no caminho |
 | Detalhe segue a distância | textura 4K até 1 m da câmera, 2K no geral, 1K longe |
 
-## As seis camadas
+## As camadas
 
 O erro comum é jogar "sujeira" por cima de tudo. Cada camada tem lugar e efeito próprios:
 
@@ -42,6 +57,7 @@ O erro comum é jogar "sujeira" por cima de tudo. Cada camada tem lugar e efeito
 | `riscos` | só no reflexo | relevo de 0,2 mm | a cor |
 | `desgaste` | quina convexa | verniz some, base aparece | o meio da face |
 | `sujeira`, `rodape` | canto côncavo; os 50 cm de baixo | escurece | as quinas |
+| `abrigo` | onde nada esfrega: vão, embaixo, atrás (`abrigo_m` = alcance, 12 cm) | escurece e tira brilho | o que a mão e o pano alcançam |
 
 ```python
 for o in moveis: marcar_arestas(o)          # antes de vestir: desgaste e sujeira leem isto
@@ -59,6 +75,11 @@ Vestir é por material: dois móveis com o mesmo material recebem as mesmas cama
 
 Mais três regras de superfície:
 - **Branco não é branco:** parede ~(.73, .715, .668), guarnição ~(.775, .76, .70), lineares.
+- **Fio menor que o pixel não se desenha.** `trama_na_distancia(mat, fio, pixel_em_metros(cam, d))`
+  com `d` = a menor distância em que a peça aparece. Trama forte vista de longe serrilha, faz
+  desenho ondulado e pisca com a câmera andando; tecido de verdade a 3 m é quase liso.
+- **Veludo, pelúcia e tapete alto** são escuros de frente e claros na borda, e guardam a marca
+  da mão: `pelo(mat)`. Linho, algodão e lã lisa não: não usar.
 - **Textura não se repete à vista:** a mesma imagem duas vezes, em escala e giro
   diferentes, misturada por ruído.
 - **Superfície conta história:** piso gasto no caminho e desbotado onde bate sol; tecido liso
@@ -75,7 +96,21 @@ Mais três regras de superfície:
 
 ## Conferência
 
-Medir primeiro:
+Medir primeiro. Se houver foto da mesma cena e câmera resolvida (`conferir_ref` aprovado), medir
+contra ela, com `scripts/comparar_foto.py`:
+
+```bash
+python3 comparar_foto.py foto.png render.png "encosto=1360,850,1540,955" "cortina=1235,220,1375,560" --folha lado_a_lado.png
+```
+
+Para cada região sai o contraste do render em relação à foto, do detalhe fino ao grosso, e a
+diferença de cor. Lê-se assim: sobra no fino = trama forte demais; falta no grosso = dobra ou
+mancha fraca. Três cuidados: **abrir a folha** e ver se cada par mostra a mesma superfície, sem
+contorno nem sombra dura (o número de uma região errada não vale nada); renderizar no tamanho da
+foto; não perseguir zero, porque foto comprimida tem ruído e luz diferentes. O número diz onde
+mexer; quem aprova é o olho.
+
+Depois, os testes da própria cena:
 
 ```python
 print(conferir_repouso(moveis + objetos))      # flutuando ou afundado > 1,5 mm
@@ -99,10 +134,15 @@ câmera vê.
 - **Não mistura com o contrato.** As camadas não tocam em `object.color`, então o PASS_ID
   continua exato (há teste). Mas `desalinhar` move objeto: rodar antes do gate, nunca em peça
   `medido` sem avisar.
-- **Unreal e glTF:** as camadas são nodes e não exportam. Têm de ser assadas em textura. Isso
-  ainda não existe na skill nem foi testado.
-- **Tecido, tapete e planta** ganham pouco com camada; precisam de geometria.
+- **Unreal e glTF:** as camadas são nodes e não exportam. Têm de ser assadas em textura (cor,
+  rugosidade, normal; UV única por objeto). Já foi feito num projeto, com GLB válido, mas o
+  roteiro ainda não está na skill e o resultado não foi aberto no Unreal. `pelo` depende do ângulo
+  de visão e não assa: no Unreal, usar o modelo Cloth.
+- **Faces no mesmo plano** piscam no Unreal e saem pretas no Cycles: caixas que se cruzam precisam
+  de pelo menos 0,1 mm de degrau.
+- **Planta** ganha pouco com camada; precisa de geometria.
 
 O método (camadas separadas por física, crítico com foto ao lado, contrato de medidas) vem do
 estudo do `backyard-pov`, de RezAIT00/agent-demos, repositório sem licença: aqui há ideias e
-valores, o código é próprio.
+valores, o código é próprio. Medir contra a foto por oitava, apagar o fio na distância, o pelo e o
+saldo de sujeira vêm do estudo do `mapsynth`, de xirtus (MPL 2.0), também só como ideia.

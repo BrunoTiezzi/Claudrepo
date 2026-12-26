@@ -201,7 +201,9 @@ câmera aprovados, com a luz já no lugar.
 
 `marcar_arestas` + `vestir` põem as camadas de uso (variação, poeira, dedos, riscos,
 desgaste, sujeira), cada uma no lugar onde a física a põe; `desalinhar_grupo` tira o
-alinhamento de régua. Fechar com `conferir_repouso`, `conferir_realismo` e a rodada das três
+alinhamento de régua; `trama_na_distancia` e `pelo` cuidam de tecido. Havendo foto da mesma
+cena, `scripts/comparar_foto.py` mede onde o render tem detalhe ou cor a mais ou a menos que
+ela. Fechar com `conferir_repouso`, `conferir_realismo` e a rodada das três
 coisas que mais denunciam CG, com foto real ao lado. Ler `references/realismo.md` antes:
 dosagem, modelagem, luz e limites (as camadas não exportam para o Unreal sem assar).
 
@@ -240,7 +242,7 @@ troca a lente. Rodar os scripts de novo por cima apaga isso sem aviso.
   de prompt (ponte para a tiezzi-sauce).
 - `references/reconstrucao.md` — câmera e layout medidos a partir de uma imagem
   aprovada: o que marcar, as réguas, quanto confiar, o que fazer quando não fecha.
-- `references/realismo.md` — cenário que parece foto: camadas de uso com dosagem, modelagem,
+- `references/realismo.md` — cenário que parece foto: camadas de uso com dosagem, pano, modelagem,
   luz, conferência e limites.
 - `references/falhas_comuns.md` — sintoma, causa e o que fazer: ID pass, render,
   blocar, cena que já existia.

@@ -5,8 +5,8 @@
 | Caixa_som_dir | 0.17 x 0.21 x 0.23 | medido | referencia: camera resolvida, escala pela sala de 5 x 5 m |
 | Caixa_som_esq | 0.17 x 0.21 x 0.23 | medido | referencia: camera resolvida, escala pela sala de 5 x 5 m |
 | Copo | 0.08 x 0.08 x 0.13 | medido | referencia: camera resolvida, escala pela sala de 5 x 5 m |
-| Cortina_dir | 0.10 x 0.65 x 2.64 | chutado | fora do quadro da referencia |
-| Cortina_esq | 0.10 x 0.84 x 2.64 | medido | referencia: camera resolvida, escala pela sala de 5 x 5 m |
+| Cortina_dir | 0.09 x 0.65 x 2.65 | chutado | fora do quadro da referencia |
+| Cortina_esq | 0.08 x 0.83 x 2.65 | medido | referencia: camera resolvida, escala pela sala de 5 x 5 m |
 | Enfeites_TV | 0.53 x 0.11 x 0.06 | estimado | referencia: camera resolvida, escala pela sala de 5 x 5 m |
 | Enfeites_mesinha | 0.30 x 0.28 x 0.06 | estimado | referencia: camera resolvida, escala pela sala de 5 x 5 m |
 | Espessura_Janela | 0.14 x 5.40 x 3.00 | estimado | espessura tipica 15 cm |

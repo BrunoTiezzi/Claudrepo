@@ -15,14 +15,15 @@ piso = mat("piso", nor="piso_normal.jpg", cortex="piso_cor.jpg", rugtex="piso_ru
 papel = mat("papel_parede", nor="papel_normal.jpg", cortex="papel_cor.jpg", rug=.72, forca=.35, culling=True)
 par = mat("parede_bege", nor="parede_normal.jpg", cortex="parede_cor.jpg", rug=.85, culling=True)
 teto = mat("teto", (222, 208, 180), .9, nor="parede_normal.jpg", forca=.5, culling=True)
-bra = mat("esmalte_branco", (238, 232, 216), .38); linho = mat("linho_creme", cortex="linho_cor.jpg", nor="linho_normal.jpg", rugtex="linho_rug.jpg", forca=1.7, sheen=.04)
+bra = mat("esmalte_branco", (238, 232, 216), .38); linho = mat("linho_creme", cortex="linho_cor.jpg", nor="linho_normal.jpg", rugtex="linho_rug.jpg", forca=.35, sheen=.06)      # fio de ~1 pixel a 3 m: trama forte serrilha e vira desenho ondulado
 flor = mat("estofado_floral", cortex="floral_cor.jpg", nor="tecido_normal.jpg", rug=.85, forca=.8, sheen=.04)
 tap = mat("tapete", cortex="tapete_cor.jpg", nor="tapete_normal.jpg", rug=.97, forca=1.0, sheen=.1)
-voil = mat("voil", (246, 232, 198), .9, nor="linho_normal.jpg", forca=.6, alpha=.93, transl=.78)
+voil = mat("voil", (236, 226, 200), .9, nor="linho_normal.jpg", forca=.6, alpha=.93, transl=.78, tinta="pano")
+verniz = mat("verniz_mesa", nor="teca_normal.jpg", cortex="verniz_cor.jpg", rugtex="teca_rug.jpg", forca=.15, coat=1.0, coatrug=.045)      # mesa envernizada: escura, avermelhada, reflete a janela
 latao = mat("latao", (196, 142, 66), .24, metal=1); cromo = mat("cromo", (214, 208, 196), .16, metal=1); prata = mat("aluminio", (196, 186, 164), .42, metal=.45)
 preto = mat("plastico_preto", (26, 25, 24), .42); cinza = mat("grafite", (58, 56, 52), .5); tela = mat("tela_crt", (112, 118, 100), .09, coat=1.0); borr = mat("cone_falante", (34, 33, 32), .7)
 ambar = mat("vidro_ambar", (186, 118, 44), .14, metal=.75, coat=1.0); cup = mat("cupula", (238, 224, 190), .85, nor="linho_normal.jpg", forca=.5, transl=.35)
-opal = mat("vidro_opalino", (240, 232, 214), .12, coat=.6); loica = mat("loica", (232, 226, 210), .15, coat=.5); vidro = mat("vidro", (235, 240, 238), .03, alpha=.16, coat=1.0); jan = mat("vidro_janela", (225, 235, 235), .02, alpha=.06)
+opal = mat("vidro_opalino", (240, 232, 214), .12, coat=.6); loica = mat("loica", (232, 226, 210), .15, coat=.5); vidro = mat("vidro", (250, 252, 250), .0, vidro=True); jan = mat("vidro_janela", (225, 235, 235), .02, alpha=.06)
 pagina = mat("paginas", (222, 210, 182), .9); dial = mat("dial", (30, 32, 30), .1, coat=1.0); marfim = mat("marfim", (226, 214, 184), .4)
 ext = mat("exterior", cortex="exterior.jpg", rug=1, emis=4.2)
 # ------------------------------------------------------------- arquitetura
@@ -103,16 +104,25 @@ for y in (-.85, -3.72): p.torno([(0, 0), (.018, .006), (.022, .02), (.018, .034)
 for y in (-.92, -2.2, -3.68): p.caixa((.085, .012, .02), P(-.0425, y, zr-.012), latao, .003)
 p.fim("CORTINA", "estimado", REF)
 def cortina(nome, ya, yb, seed):
-    rr = random.Random(seed); n = 260; nz = 46; k = 13; ph = [rr.uniform(-.5, .5) for _ in range(k+3)]; am = [rr.uniform(.7, 1.25) for _ in range(k+3)]; Pt = []; UV = []
+    """Voil franzido no varao: dobras de largura e fundo desiguais, que andam e se juntam na descida."""
+    from mathutils import noise as N
+    n, nz, W = 420, 70, abs(yb-ya); q = seed*17.3; k = W/.105; Pt = []; UV = []; sx = []; fio = lambda a, b, c=0: N.noise(Vector((a+q, b, c)))
+    ds = np.linspace(0, 1, n+1)
     for j in range(nz+1):
-        t = j/nz; z = 2.675-(2.675-.035)*t; li = []; lu = []
+        t = j/nz; z = 2.682-(2.682-.035)*t; li = []; lu = []; xs = []; ab = min(1, t/.20)**.8; topo = math.exp(-(t/.07)**2)
+        # ritmo das dobras: onde o pano aperta, dobra estreita e rasa; onde sobra, larga e funda. Muda na descida, entao dobras se juntam e se abrem
+        rho = np.exp([2.3*fio(s*3.4, t*.50, 1)+1.3*fio(s*8.5, t*.8, 2) for s in ds]); G = np.concatenate([[0], np.cumsum((rho[1:]+rho[:-1])/2)]); G = G/G[-1]*k; rho = rho/rho.mean()
+        for i, s in enumerate(ds):
+            f = G[i]+.22*fio(s*2.6, t*2.4, 9); larg = min(1.7, rho[i]**-.6); a = max(.10, .62+1.25*fio(s*5.2, t*.9, 21))*larg; onda = math.sin(2*math.pi*f+.5*math.sin(2*math.pi*f+3*fio(s*3, t, 14)))
+            x = -.120+.006*topo+(.005+.029*ab)*a*onda+(.0055*topo+.0012)*math.sin(2*math.pi*(k*3.6*s+1.6*fio(s*9, 3)))+.007*fio(s*13, t*3.2, 27)*ab+.016*fio(s*1.9, t*1.7, 33)*ab
+            y = ya+(yb-ya)*(s+.28/k/2/math.pi*larg*math.sin(4*math.pi*f)*ab*min(1, a))+(.012*fio(s*2, t*1.4, 40)+.022*fio(3.3, t*1.5, 44)*min(s, 1-s)*2)*ab; lim = -.101 if z > 2.6 else -.080; x = lim-.012*math.log1p(math.exp((lim-x)/.012)); xs.append((x, y)); li.append(P(x, y, z+(.010*fio(s*6, 8) if j == nz else 0))); lu.append((s*W*2.1/.6, z/.6))
+        Pt.append(li); UV.append(lu); sx.append(xs)
+    p = Peca(nome); p.grade(Pt, voil, UV, inv=True); o = p.fim("CORTINA", "medido" if seed == 1 else "chutado", REF if seed == 1 else "fora do quadro da referencia", ang=180); o.visible_shadow = False   # voil deixa o sol passar
+    v = []                                    # pano de lado para a janela = mais fio no caminho da luz: mais escuro e mais quente
+    for xs in sx:
         for i in range(n+1):
-            s = i/n; f = s*k; q = int(f); fr = f-q; e = fr*fr*(3-2*fr); fase = 2*math.pi*f+(ph[q]*(1-e)+ph[q+1]*e)*(1.1*t+.1); amp = (am[q]*(1-e)+am[q+1]*e)*(.016+.020*min(1, t*3)+.006*t)
-            x = -.085+amp*math.sin(fase)+.004*math.sin(9*t+f*2.1)*t; y = ya+(yb-ya)*(s+.012*math.sin(2*fase)*t)+.012*math.sin(3*t+5*s)*t
-            if t < .02: x = -.085+(x+.085)*.8
-            li.append(P(x, y, z)); lu.append((s*abs(yb-ya)*2.1/.6, z/.6))
-        Pt.append(li); UV.append(lu)
-    p = Peca(nome); p.grade(Pt, voil, UV, inv=True); o = p.fim("CORTINA", "medido" if seed == 1 else "chutado", REF if seed == 1 else "fora do quadro da referencia", ang=180); o.visible_shadow = False; return o   # voil deixa o sol passar
+            (xa, y0), (xb, y1) = xs[max(i-2, 0)], xs[min(i+2, n)]; L = math.hypot(xb-xa, y1-y0); d = min(3.6, L/max(abs(y1-y0), 1e-5))-1; v.append((math.exp(-.55*d), math.exp(-.68*d), math.exp(-.95*d), 1))
+    at = o.data.color_attributes.new("pano", "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.array(v, np.float32).ravel()); return o
 cortina("Cortina_esq", -.93, -1.76, 1); cortina("Cortina_dir", -3.02, -3.66, 2)
 # ------------------------------------------------------------- movel da TV
 def rack(nome, x0, x1, yf, yb, za, zb, pernas, frente):
@@ -187,9 +197,9 @@ for k in range(4): p.caixa((.013, .010, .006), c+Vector((.048, -.030+k*.017, .01
 p.fim("OBJETOS", "estimado", REF)
 # ------------------------------------------------------------- mesa de centro
 p = Peca("Mesa_centro"); p.degrau = .00015; x0, x1, y0, y1, zt = -2.55, -1.455, -2.285, -1.665, .345; c = P((x0+x1)/2, (y0+y1)/2)
-p.caixa((x1-x0, y1-y0, .024), c+Z*(zt-.012), teca, .008, 4, veio="x"); p.caixa((x1-x0-.16, y1-y0-.14, .016), c+Z*.115, teca, .004, veio="x")
+p.caixa((x1-x0, y1-y0, .024), c+Z*(zt-.012), verniz, .008, 4, veio="x"); p.caixa((x1-x0-.16, y1-y0-.14, .016), c+Z*.115, verniz, .004, veio="x")
 for s in (-1, 1):
-    p.caixa((x1-x0-.20, .018, .034), c+Vector((0, s*(y1-y0-.17)/2, zt-.041)), teca, .002, veio="x"); p.caixa((.018, y1-y0-.17, .034), c+Vector((s*(x1-x0-.20)/2, 0, zt-.041)), teca, .002, veio="y")
+    p.caixa((x1-x0-.20, .018, .034), c+Vector((0, s*(y1-y0-.17)/2, zt-.041)), verniz, .002, veio="x"); p.caixa((.018, y1-y0-.17, .034), c+Vector((s*(x1-x0-.20)/2, 0, zt-.041)), verniz, .002, veio="y")
     for t in (-1, 1): p.perna(c+Vector((s*(x1-x0-.17)/2, t*(y1-y0-.14)/2, zt-.024)), c+Vector((s*(x1-x0-.10)/2, t*(y1-y0-.06)/2, 0)), .020, .012, nog, 20)
 p.fim("MOVEIS", "medido", REF, tol=.05)
 p = Peca("Prato"); pr = [(0, .004), (.05, .004), (.055, 0), (.06, .003), (.095, .010), (.128, .020), (.130, .023), (.126, .024), (.09, .015), (.06, .009), (0, .008)]; O = P(-2.02, -1.86, zt); p.torno(pr, loica, 64, Matrix.Translation(O))
@@ -257,26 +267,38 @@ def sofa():
             A, B, D = Vector(pts[i-1]), Vector((a, b)), Vector(pts[(i+1) % len(pts)]); u, v = (A-B), (D-B); k = min(r[i], u.length*.45, v.length*.45); u.normalize(); v.normalize()
             for t in range(n): t /= n-1; q = (B+u*k)*(1-t)**2+B*2*t*(1-t)+(B+v*k)*t*t; o.append((q.x, q.y))
         return o
-    ss = np.concatenate([[0, .004, .012, .024, .04], np.linspace(.06, Lt-.06, 190), [Lt-.04, Lt-.024, Lt-.012, Lt-.004, Lt]])
+    from mathutils import noise as N
+    cos = [L1*.42+.12, L1+.05, L1+L2*.36, L1+L2*.70, L1+L2+.02, L1+L2+.46]; cas = [L1+.10, L1+L2*.62]      # costuras do encosto e divisas das almofadas do assento
+    ss = np.unique(np.round(np.concatenate([[0, .004, .012, .024, .04], np.linspace(.06, Lt-.06, 190), [Lt-.04, Lt-.024, Lt-.012, Lt-.004, Lt]]+[c+np.linspace(-.045, .045, 25) for c in cos+cas]), 4))
+    def fino(pr, cont):                       # pontos no meio das faces, para o pano poder ceder e enrugar
+        o = []
+        for i, (a, b) in enumerate(pr): c, d = pr[(i+1) % len(pr)]; o += [(a+(c-a)*k/cont[i], b+(d-b)*k/cont[i]) for k in range(cont[i])]
+        return o
     def casca(sec, m, s0, s1, tile, gom=None, fechar=True):
-        Q = [s for s in ss if s0 <= s <= s1]; Q = [s0]+[s for s in Q if s0+.002 < s < s1-.002]+[s1]; Pt = []; UV = []
+        Q = [s for s in ss if s0 <= s <= s1]; Q = [s0]+[s for s in Q if s0+.002 < s < s1-.002]+[s1]; Pt = []; UV = []; pm = sec((s0+s1)/2); cont = [max(1, round(math.hypot(pm[i-len(pm)+1][0]-a, pm[i-len(pm)+1][1]-b)/.035)) for i, (a, b) in enumerate(pm)] if gom else None
         for s in Q:
-            o, nn = cam(s); e = min(s-s0, s1-s); k = 1-(max(0, .035-e)/.035)**2*.10 if fechar else 1; pr = sec(s); cd = sum(a for a, b in pr)/len(pr); cz = sum(b for a, b in pr)/len(pr); li = []; lu = []; l = 0
+            o, nn = cam(s); e = min(s-s0, s1-s); k = 1-(max(0, .035-e)/.035)**2*.10 if fechar else 1; pr = fino(sec(s), cont) if gom else sec(s); cd = sum(a for a, b in pr)/len(pr); cz = sum(b for a, b in pr)/len(pr); li = []; lu = []; l = 0
             for i, (a, b) in enumerate(pr+[pr[0]]):
                 if i: l += math.hypot(a-pr[i-1][0], b-pr[i-1][1])
-                a2, b2 = cd+(a-cd)*k, cz+(b-cz)*k; g = gom(s, a, b) if gom else 0; w = o+nn*(a2-(g if g else 0)); li.append(P(w.x, w.y, b2)); lu.append((s/tile, l/tile))
+                a2, b2 = cd+(a-cd)*k, cz+(b-cz)*k; ga, gb = gom(s, a, b) if gom else (0, 0); w = o+nn*(a2+ga); li.append(P(w.x, w.y, b2+gb)); lu.append((s/tile, l/tile))
             Pt.append(li); UV.append(lu)
         p.grade(Pt, m, UV, inv=True)
         for li, inv in ((Pt[0], 0), (Pt[-1], 1)): q = li[:-1]; q = q[::-1] if inv else q; p.poli(q, m, [((v.x+v.y)/tile, v.z/tile) for v in q])
         return Pt
+    sm = lambda t: max(0, min(1, t))**2*(3-2*max(0, min(1, t)))
     casca(lambda s: arred([(.015, .135), (.745, .135), (.745, .255), (.015, .255)], (.012,)*4), linho, 0, Lt, .5)
     def assento(s): c = .006*math.sin(s*7)*.5; return arred([(-.005, .262), (.755, .262), (.755, .374), (.34, .392+c), (-.005, .380)], (.014, .012, .03, .22, .032), 7)
-    A = casca(assento, linho, 0, Lt, .5)
-    sm = lambda t: max(0, min(1, t))**2*(3-2*max(0, min(1, t)))
+    ruga = lambda s, a, b, d: .0042*math.exp(-d/.10)*N.noise(Vector((s*9, a*34, b*34)))+.0030*N.noise(Vector((s*5.5, a*7, b*9+3)))      # repuxo perto da costura, onda larga no resto
+    def macio(s, a, b):
+        d = min(abs(s-c) for c in cas); li_ = [0]+cas+[Lt]; e = min(min(s-x, y-s)/(y-x) for x, y in zip(li_, li_[1:]) if x <= s <= y) if 0 < s < Lt else 0
+        v = .013*math.exp(-(d/.0065)**2); r = ruga(s, a, b, d); topo = sm((b-.30)/.06); fr = sm((.10-a)/.08)*sm((b-.268)/.02)
+        return fr*(v+r*.6-.004*min(1, e*4)), topo*(-v+r+.009*math.sin(math.pi*min(1, e*2)/2)*max(0, 1-((a-.30)/.36)**2))
+    A = casca(assento, linho, 0, Lt, .5, macio)
     def alt(s): return .395+.385*min(sm(max(0, s-.13)/.62)**.72, sm(max(0, Lt-.05-s)/.40)**.55)
     def enc(s): h = alt(s); t = (h-.395)/.385; return arred([(.50+.0*t, .30), (.735, .30), (.757+.02*t, .30+(h-.30)*.6), (.735+.02*t, h), (.60+.045*t, h), (.515+.03*t, .395+(h-.395)*.45)], (.02, .02, .10, .055, .055, .14), 7)
-    cos = [L1*.42+.12, L1+.05, L1+L2*.36, L1+L2*.70, L1+L2+.02, L1+L2+.46]
-    def gomo(s, a, b): d = min(abs(s-c) for c in cos); return -(.030*math.exp(-(d/.020)**2)-.014*(1-math.exp(-(d/.11)**2)))*(1 if a < .68 and b > .38 else 0)
+    def gomo(s, a, b):
+        d = min(abs(s-c) for c in cos); m_ = 1 if a < .68 and b > .38 else 0; f = sm((b-.38)/.05)*sm((.70-a)/.05)
+        return f*(.011*math.exp(-(d/.0055)**2)-.016*(1-math.exp(-(d/.10)**2))+ruga(s, a, b, d)), 0
     casca(enc, linho, .13, Lt-.05, .5, gomo)
     for z, dd in ((.381, -.004), (.264, -.004)):          # vivo (debrum)
         pt = []

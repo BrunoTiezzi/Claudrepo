@@ -16,7 +16,8 @@ Piso, parede da TV e sofa em 4K; moveis em 2K; o resto em 1K ou 512. A UV nao se
 1. Projeto UE5: arrastar o `.glb` para o Content Browser e a cena para o nivel.
 2. **Escala:** Movel_TV tem de medir 92,5 cm de largura.
 3. **Luz:** refazer pelas posicoes de `luzes_unreal.txt`. As intensidades sao proporcao, nao valor.
-4. **Refazer materiais:** Copo, Janela_vidro, Janela_2_vidro (vidro) e as duas cortinas (Two Sided Foliage, para o sol acender o pano).
+4. **Refazer materiais:** Copo, Janela_vidro, Janela_2_vidro (vidro) e as duas cortinas (Two Sided Foliage, para o sol acender o pano). As cortinas trazem **cor por vertice**: multiplicar a cor e a Subsurface Color por ela (no Vertex Color); e o que escurece o pano de lado e desenha a dobra.
+   Na `MA_Mesa_centro`, conferir Clear Coat 1 e Clear Coat Roughness 0,05 (o verniz): o GLB leva esses valores, o FBX nao.
 5. **Paredes:** sao de uma face, visiveis so por dentro. Sul e Oeste (`_removivel`) nao tem espessura: se vazar luz no Lumen, por um bloco atras.
 6. `Exterior_cartao` e so uma foto emissiva: trocar se a camera andar perto da janela.
 

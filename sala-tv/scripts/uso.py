@@ -12,11 +12,12 @@ for o in col("QUADROS").objects:                    # quadro pendurado por um pr
     if o.name != "Porta_retrato": o.rotation_euler[0 if o.name == "Quadro_botanico" else 1] += math.radians(_r.choice((-1, 1))*_r.uniform(.15, .8))
 bpy.context.view_layer.update()
 USO = {"teca": dict(variacao=.40, poeira=.20, dedos=.45, riscos=.5, desgaste=.9, cor_desgaste=(.42, .24, .12), sujeira=.5),
+       "verniz_mesa": dict(variacao=.25, poeira=.08, dedos=.30, riscos=.35, desgaste=.7, cor_desgaste=(.30, .13, .06), sujeira=.4),
        "nogueira": dict(variacao=.40, poeira=.32, dedos=.3, desgaste=.8, cor_desgaste=(.22, .11, .055), sujeira=.5, rodape=.4),
        "piso": dict(variacao=.35, poeira=.15, dedos=.45, riscos=.6), "aluminio": dict(variacao=.2, poeira=.25, dedos=.6), "grafite": dict(variacao=.3, poeira=.45, dedos=.4, desgaste=.4, cor_desgaste=(.20, .19, .17)),
        "plastico_preto": dict(variacao=.2, poeira=.45, dedos=.5), "tela_crt": dict(variacao=.05, dedos=.6), "dial": dict(variacao=.05, poeira=.2, dedos=.5), "cromo": dict(variacao=.15, dedos=.5, poeira=.15), "latao": dict(variacao=.45, dedos=.5, sujeira=.5),
        "esmalte_branco": dict(variacao=.2, poeira=.4, sujeira=.7, rodape=.7, dedos=.3), "esmalte_molduras": dict(variacao=.2, poeira=.5, rodape=.8), "parede_bege": dict(variacao=.14, rodape=.6), "papel_parede": dict(variacao=.18, rodape=.5), "teto": dict(variacao=.15),
-       "linho_creme": dict(variacao=.30), "estofado_floral": dict(variacao=.35), "tapete": dict(variacao=.3), "loica": dict(variacao=.1, dedos=.3), "marfim": dict(variacao=.3, dedos=.4), "vidro_ambar": dict(variacao=.2, poeira=.25, dedos=.4), "vidro_opalino": dict(variacao=.05, poeira=.15), "cupula": dict(variacao=.25, poeira=.3), "paginas": dict(variacao=.5)}
+       "linho_creme": dict(variacao=.12), "estofado_floral": dict(variacao=.35), "tapete": dict(variacao=.3), "loica": dict(variacao=.1, dedos=.3), "marfim": dict(variacao=.3, dedos=.4), "vidro_ambar": dict(variacao=.2, poeira=.25, dedos=.4), "vidro_opalino": dict(variacao=.05, poeira=.15), "cupula": dict(variacao=.25, poeira=.3), "paginas": dict(variacao=.5)}
 if os.environ.get("SALA_USO") == "1":
     for o in _o:
         if o.type == "MESH" and o.users_collection[0].name in ("ARQ", "MOVEIS", "OBJETOS", "QUADROS", "CORTINA"): marcar_arestas(o)

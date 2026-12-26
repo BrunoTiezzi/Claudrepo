@@ -19,7 +19,7 @@ def img(f, dado=False):
         if dado: _imgs[f].colorspace_settings.name = "Non-Color"
     return _imgs[f]
 
-def mat(nome, cor=None, rug=.5, nor=None, forca=1.0, metal=0.0, emis=None, alpha=1.0, rugtex=None, cortex=None, culling=False, coat=0.0, sheen=0.0, transl=0.0):
+def mat(nome, cor=None, rug=.5, nor=None, forca=1.0, metal=0.0, emis=None, alpha=1.0, rugtex=None, cortex=None, culling=False, coat=0.0, sheen=0.0, transl=0.0, coatrug=.12, vidro=False, tinta=None):
     """Material Principled com texturas de imagem: passa para glTF/FBX."""
     if nome in _mats: return _mats[nome]
     m = bpy.data.materials.new("M_" + nome); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; I = b.inputs
@@ -34,13 +34,21 @@ def mat(nome, cor=None, rug=.5, nor=None, forca=1.0, metal=0.0, emis=None, alpha
         t = nt.nodes.new("ShaderNodeTexImage"); t.image = img(nor, True); t.location = (-700, -300)
         n = nt.nodes.new("ShaderNodeNormalMap"); n.inputs["Strength"].default_value = forca; n.location = (-350, -300)
         nt.links.new(t.outputs["Color"], n.inputs["Color"]); nt.links.new(n.outputs["Normal"], I["Normal"])
-    I["Metallic"].default_value = metal; I["Alpha"].default_value = alpha; I["Coat Weight"].default_value = coat; I["Coat Roughness"].default_value = .12; I["Sheen Weight"].default_value = sheen
+    I["Metallic"].default_value = metal; I["Alpha"].default_value = alpha; I["Coat Weight"].default_value = coat; I["Coat Roughness"].default_value = coatrug; I["Sheen Weight"].default_value = sheen
     if emis:
         I["Emission Strength"].default_value = emis
         if not cortex: I["Emission Color"].default_value = (*lin(cor), 1)
     if transl:
         o = nt.nodes["Material Output"]; tr = nt.nodes.new("ShaderNodeBsdfTranslucent"); tr.inputs["Color"].default_value = (*lin(cor or (240, 226, 190)), 1); mx = nt.nodes.new("ShaderNodeMixShader"); mx.inputs[0].default_value = transl
         nt.links.new(b.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+    if vidro:                                 # copo fino: quase so borda e brilho. Nao exporta: refazer no Unreal
+        o = nt.nodes["Material Output"]; tr_ = nt.nodes.new("ShaderNodeBsdfTransparent"); tr_.inputs[0].default_value = (.97, .97, .955, 1); gl = nt.nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = .03; gl.inputs["Color"].default_value = (.60, .55, .48, 1)
+        fr = nt.nodes.new("ShaderNodeLayerWeight"); fr.inputs[0].default_value = .28; mx = nt.nodes.new("ShaderNodeMixShader"); nt.links.new(fr.outputs["Fresnel"], mx.inputs[0]); nt.links.new(tr_.outputs[0], mx.inputs[1]); nt.links.new(gl.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+        if hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED"
+    if tinta:                                 # cor por vertice multiplica a cor (vai junto no glTF e no FBX)
+        q = nt.nodes.new("ShaderNodeVertexColor"); q.layer_name = tinta; q.location = (-700, 500)
+        for alvo in [I["Base Color"]]+([tr.inputs["Color"]] if transl else []):
+            x = nt.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = 1; x.inputs[6].default_value = alvo.default_value; nt.links.new(q.outputs["Color"], x.inputs[7]); nt.links.new(x.outputs[2], alvo)
     m.use_backface_culling = culling
     if hasattr(m, "use_backface_culling_shadow"): m.use_backface_culling_shadow = False
     if alpha < 1 and hasattr(m, "surface_render_method"): m.surface_render_method = "BLENDED" if nome == "vidro" else "DITHERED"      # so o copo: vidro de janela BLENDED bloqueia a luz rebatida da sonda

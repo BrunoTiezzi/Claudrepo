@@ -60,12 +60,14 @@ if modo == "assar":
         uv = np.empty(len(o.data.loops)*2, np.float32); o.data.uv_layers["UVMap"].data.foreach_get("uv", uv); np.save(os.path.join(pasta, o.name+".npy"), uv); open(os.path.join(pasta, o.name+".ok"), "w").write(str(L)); print("ASSADO", o.name, L, len(mats), "mat", round(time.time()-t0, 1), "s", flush=True)
 else:
     falta = [o.name for o in objs if not os.path.exists(os.path.join(pasta, o.name+".ok"))]; assert not falta, falta
+    VERNIZ = {"Mesa_centro": (1.0, .045)}
     for o in objs:
         me = o.data; uv = np.load(os.path.join(pasta, o.name+".npy")); cull = any(s.material.use_backface_culling for s in o.material_slots); me.uv_layers[0].data.foreach_set("uv", uv); me.uv_layers[0].name = "UVMap"
         m = bpy.data.materials.new("MA_"+o.name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
         def tx(suf, dado, y): n = nt.nodes.new("ShaderNodeTexImage"); n.image = bpy.data.images.load(os.path.join(pasta, f"T_{o.name}_{suf}.jpg")); n.image.colorspace_settings.name = "Non-Color" if dado else "sRGB"; n.location = (-800, y); return n.outputs[0]
         nt.links.new(tx("BC", 0, 300), b.inputs["Base Color"]); s = nt.nodes.new("ShaderNodeSeparateColor"); s.location = (-450, 0); nt.links.new(tx("ORM", 1, 0), s.inputs[0]); nt.links.new(s.outputs[1], b.inputs["Roughness"]); nt.links.new(s.outputs[2], b.inputs["Metallic"])
         nm = nt.nodes.new("ShaderNodeNormalMap"); nm.location = (-450, -300); nt.links.new(tx("N", 1, -300), nm.inputs["Color"]); nt.links.new(nm.outputs[0], b.inputs["Normal"]); m.use_backface_culling = cull; m.use_backface_culling_shadow = False
+        if o.name in VERNIZ: b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = VERNIZ[o.name]     # camada de verniz nao cabe em BC/ORM/N: fica como valor (o GLB leva em KHR_materials_clearcoat)
         me.materials.clear(); me.materials.append(m); [me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), np.int32))]
         for n in ("quina", "canto"):
             if n in me.attributes: me.attributes.remove(me.attributes[n])
