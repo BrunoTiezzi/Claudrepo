@@ -20,7 +20,7 @@ SCRIPTS = os.path.join(AQUI, "..", "skills", "inti-blocking", "scripts")
 OUT = tempfile.mkdtemp(prefix="inti_blocking_teste_")
 g = {"__name__": "sessao"}
 for f in ("setup_cena", "paleta", "blocar", "passes", "verificar",
-          "exportar_prompt", "snapshot", "camera_de_ref"):
+          "exportar_prompt", "snapshot", "camera_de_ref", "realismo"):
     exec(compile(open(os.path.join(SCRIPTS, f + ".py"), encoding="utf-8").read(), f, "exec"), g)
 
 
@@ -198,5 +198,57 @@ assert g["comparar_snapshot"]()["mudou"]
 g["restaurar"](dela, ["carro"])
 assert not g["comparar_snapshot"]()["mudou"], g["comparar_snapshot"]()["relatorio"]
 print("snapshot: detecta a edicao, guarda copia ao salvar, viaja no .blend e restaura")
+
+# 9. cenario realista: camadas de uso nao tocam no contrato de cor nem na camera
+nova_cena()
+g["caixa"]("carro", "hero", (2.0, 1.0, 1.0), (0, 2, 0))
+g["caixa"]("mesa", "prop", (1.2, 0.8, 0.7), (-2.2, 1.5, 0))
+g["caixa"]("caixinha", "prop", (0.2, 0.2, 0.2), (-2.0, 1.5, 0.7))
+cam = g["add_camera_shot"](1, 28, (0, -5, 1.6), (85, 0, 0))
+scn = bpy.context.scene
+m = bpy.data.materials.new("madeira")
+m.use_nodes = True
+carro, mesa, caixinha = (bpy.data.objects[n] for n in ("carro", "mesa", "caixinha"))
+import bmesh
+for o in (mesa, caixinha):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=.003, segments=2, profile=.5, affect="EDGES")
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.materials.append(m)
+antes = g["conferir_realismo"]([carro, mesa, caixinha])
+assert any("carro" in x and "aresta viva" in x for x in antes), antes
+assert any("madeira" in x and "cor chapada" in x for x in antes), antes
+assert not any("mesa" in x and "aresta viva" in x for x in antes), antes
+cor_id = {o.name: tuple(o.color) for o in (carro, mesa, caixinha)}
+bpy.context.view_layer.update()          # sem isto a matriz ainda e a identidade
+cam_antes = cam.matrix_world.copy()
+for o in (mesa, caixinha):
+    g["marcar_arestas"](o)
+at = mesa.data.attributes["quina"].data
+grande = max(mesa.data.polygons, key=lambda p: p.area)
+assert max(at[i].value for i in grande.loop_indices) == 0.0, "desgaste vazou para a face grande"
+assert max(x.value for x in at) > .5, "chanfro sem quina marcada"
+g["vestir"](m, variacao=.4, poeira=.3, dedos=.5, riscos=.5, desgaste=.9, sujeira=.5, rodape=.5)
+n_nos = len(m.node_tree.nodes)
+g["vestir"](m, poeira=1.0)
+assert len(m.node_tree.nodes) == n_nos, "vestir duas vezes empilhou camadas"
+assert not any("madeira" in x for x in g["conferir_realismo"]([mesa]))
+folga = (caixinha.location - mesa.location).length
+giro = g["desalinhar_grupo"](mesa, [caixinha], graus=3)
+assert giro != 0 and abs((caixinha.location - mesa.location).length - folga) < 1e-5
+assert g["conferir_repouso"]([mesa, caixinha]) == [], g["conferir_repouso"]([mesa, caixinha])
+caixinha.location.z += .004
+bpy.context.view_layer.update()
+ruim = g["conferir_repouso"]([mesa, caixinha])
+assert len(ruim) == 1 and ruim[0][0] == "caixinha" and abs(ruim[0][1] - 4) < .2, ruim
+caixinha.location.z -= .004
+bpy.context.view_layer.update()
+assert {o.name: tuple(o.color) for o in (carro, mesa, caixinha)} == cor_id
+assert cam.matrix_world == cam_antes
+r = g["verificar_id"](g["render_still"](1, os.path.join(OUT, "uso"), 1)[1])
+assert r["ok"] and {"#00FF00", "#0066FF"} <= set(r["visiveis"]), r
+print("cenario realista: camadas so onde devem, PASS_ID continua exato, flutuando e pego")
 
 print("TUDO OK")

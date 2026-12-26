@@ -53,3 +53,13 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | Bloco voltou para o lugar antigo depois de rodar o blocking | Script rodado de novo por cima da edição da pessoa | `restaurar(snapshot, [nomes])` com o snapshot do estado dela |
 | Objeto `medido` aparece como "a medida pode não valer mais" | Foi movido ou redimensionado depois de medido | Confirmar com a pessoa; atualizar com `evidencia(obj, ...)` |
 | `get_scene_info` mostra objetos numa cena que devia estar vazia `*` | Arquivo errado aberto, ou cena de trabalho anterior | Não limpar: `comparar_snapshot()` e perguntar |
+
+## Cenário realista
+
+| Sintoma | Causa | O que fazer |
+|---|---|---|
+| Desgaste espalhado no meio da porta, não só na quina | Atributo de quina gravado por vértice, ou chanfro mais largo que 15 mm | `marcar_arestas` atual (grava por canto de face); `largura_max` maior se o chanfro for largo |
+| `vestir` não mostra desgaste nem sujeira | `marcar_arestas` não rodou, ou a malha não tem chanfro | Chanfrar 1,5 a 2 mm e rodar `marcar_arestas` em cada objeto |
+| `vestir` pela segunda vez não muda nada | O material já está vestido (trava de propósito) | Partir do material limpo, ou ajustar os nodes com rótulo `realismo` |
+| Camadas somem no Unreal ou no glTF | São nodes procedurais | Assar em textura antes de exportar |
+| Linha de luz no canto entre paredes | Parede de uma face só | Espessura por fora, passando do canto |

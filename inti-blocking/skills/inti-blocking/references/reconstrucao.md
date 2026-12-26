@@ -129,8 +129,12 @@ Ou seja: perto de 2–3 % em lente e alturas, e a posição piora com a distânc
 visto de raspão estica qualquer erro de pixel). Assinar `tol_m` de acordo: 5–10 cm para
 o que está perto, 4 % da distância para o que está longe.
 
-**Não testado:** fotografia real (distorção de lente), imagem gerada por IA, imagem
-recortada. Num crop o centro óptico não é o centro da imagem e a lente sai errada.
+**Em imagem de fora do Blender:** testado numa imagem, uma sala com cara de IA. As linhas
+fecharam em 39 mm. Na primeira passada, 8 de 20 pontos caíram a até 1 % da largura; depois
+de refinar a câmera por mínimos quadrados nos pontos medidos e corrigir os blocos pelo
+resíduo, 19 de 20. Esse refino foi feito à parte, não está em `camera_de_ref.py`.
+
+**Não testado:** fotografia com distorção de lente forte e imagem recortada. Num crop o centro óptico não é o centro da imagem e a lente sai errada.
 
 ## Quando não fecha
 

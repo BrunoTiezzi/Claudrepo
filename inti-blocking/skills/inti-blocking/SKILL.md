@@ -1,6 +1,6 @@
 ---
 name: inti-blocking
-description: "Blocking 3D no Blender como conditioning para vídeo IA - cena métrica com câmera Super 35 real, objetos blocados como volumes com cor ID única (HEX), dois passes animados por shot (CLAY de composição + ID de correspondência de cor) e manifesto de prompt com números de câmera e legenda de cores amarrada aos sheets @img. Use SEMPRE que o trabalho envolver Blender via MCP, blocking, previz, layout de cena, autoridade espacial de continuidade, move de câmera como conditioning para Seedance/Kling, ID pass ou cor de objeto - e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"conditioning de câmera\", \"os seis ângulos\", \"reconstruir o wide\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
+description: "Blocking 3D no Blender como conditioning para vídeo IA - cena métrica com câmera Super 35 real, objetos blocados como volumes com cor ID única (HEX), dois passes animados por shot (CLAY de composição + ID de correspondência de cor) e manifesto de prompt com números de câmera e legenda de cores amarrada aos sheets @img. Use SEMPRE que o trabalho envolver Blender via MCP, blocking, previz, layout de cena, autoridade espacial de continuidade, move de câmera como conditioning para Seedance/Kling, ID pass ou cor de objeto - e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"conditioning de câmera\", \"os seis ângulos\", \"reconstruir o wide\", \"cenário realista\", \"parecer foto\", \"desgaste\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
 ---
 
 # INTI Blocking — geometria e câmera mensuráveis
@@ -74,7 +74,8 @@ bom.
 
 Colar na sessão, uma vez, nesta ordem: `setup_cena.py`, `paleta.py`, `blocar.py`,
 `passes.py`, `verificar.py`, `exportar_prompt.py`, `snapshot.py` (e `camera_de_ref.py`
-se houver referência a reconstruir). Todos dividem o mesmo namespace.
+se houver referência a reconstruir, `realismo.py` se for cenário realista). Todos dividem
+o mesmo namespace.
 
 Deu erro ou um gate reprovou: procurar o sintoma em `references/falhas_comuns.md` antes
 de investigar do zero.
@@ -86,6 +87,7 @@ de investigar do zero.
 | 2b. Reconstruir de referência | `resolver` sem aviso de LENTE FROUXA nem linha desajustada; `conferir_ref` com todo ponto a ≤ 1 % da largura da imagem |
 | 3–4. Câmera e passes | `gate_shot(shot, dir)["ok"]`: nos frames de **início, meio e fim** o PASS_ID não tem nenhum pixel fora do contrato e o hero está em quadro |
 | 5. Manifesto | legenda gerada com `visiveis=` do gate; tabela de evidência entregue junto |
+| 7. Cenário realista (opcional) | `conferir_repouso` sem nada no ar; três rodadas com foto real ao lado; o gate do shot continua passando |
 
 Os limites (1 %, 0,2 % do quadro) são valores de partida — mudar pelo parâmetro, não
 ignorando o gate. Se dois resultados saírem exatamente iguais depois de uma mudança, a
@@ -191,6 +193,18 @@ intenção do storyboard. Em reconstrução, `criar_camera_ref` põe a imagem ap
 fundo da câmera — o screenshot sai sobreposto — e `conferir_ref` dá o erro em pixels.
 Não declarar pronto com gate falhando; se o prazo obrigar, dizer qual falhou e por quê.
 
+### 7. Cenário realista (opcional) — `scripts/realismo.py`
+
+Só quando a cena vai ser vista como imagem ou cenário: prévia de virtual production, still,
+base para vídeo. **Nunca para CLAY e ID**, onde detalhe é ruído. Vem depois do layout e da
+câmera aprovados, com a luz já no lugar.
+
+`marcar_arestas` + `vestir` põem as camadas de uso (variação, poeira, dedos, riscos,
+desgaste, sujeira), cada uma no lugar onde a física a põe; `desalinhar_grupo` tira o
+alinhamento de régua. Fechar com `conferir_repouso`, `conferir_realismo` e a rodada das três
+coisas que mais denunciam CG, com foto real ao lado. Ler `references/realismo.md` antes:
+dosagem, modelagem, luz e limites (as camadas não exportam para o Unreal sem assar).
+
 ## As edições de quem é dono da cena vêm primeiro — `scripts/snapshot.py`
 
 Entre uma sessão e outra a pessoa mexe no Blender: sobe a câmera, empurra um bloco,
@@ -226,7 +240,9 @@ troca a lente. Rodar os scripts de novo por cima apaga isso sem aviso.
   de prompt (ponte para a tiezzi-sauce).
 - `references/reconstrucao.md` — câmera e layout medidos a partir de uma imagem
   aprovada: o que marcar, as réguas, quanto confiar, o que fazer quando não fecha.
+- `references/realismo.md` — cenário que parece foto: camadas de uso com dosagem, modelagem,
+  luz, conferência e limites.
 - `references/falhas_comuns.md` — sintoma, causa e o que fazer: ID pass, render,
   blocar, cena que já existia.
 
-Scripts testados no Blender 4.4 e 5.3.
+Scripts testados no Blender 4.4, 4.5 e 5.3.
