@@ -1,0 +1,6 @@
+Ceu_janela: AREA, posicao (m) [2.7, 0.33, 1.62], rotacao [79.2, 0.0, 90.0], energia 85, cor linear [1.0, 0.95, 0.87]
+Ceu_janela_2: AREA, posicao (m) [2.7, -1.67, 1.62], rotacao [79.2, 0.0, 90.0], energia 12, cor linear [1.0, 0.95, 0.87]
+Pratica_abajur: POINT, posicao (m) [2.18, 1.92, 1.1], rotacao [31.1, 0.0, -28.9], energia 28, cor linear [1.0, 0.66, 0.36]
+Pratica_globo: POINT, posicao (m) [0.17, 0.39, 2.35], rotacao [53.3, -0.0, -47.8], energia 60, cor linear [1.0, 0.66, 0.36]
+Reforco_sol_tapete: SPOT, posicao (m) [2.15, -1.65, 2.62], rotacao [53.5, 0.0, 36.4], energia 620, cor linear [1.0, 0.72, 0.42]
+Sol: SUN, posicao (m) [6.44, -3.83, 3.2], rotacao [74.5, -0.0, 43.0], energia 17, cor linear [1.0, 0.74, 0.44]

@@ -1,0 +1,10 @@
+# repositorio publico: ficam fora as imagens derivadas da referencia e os arquivos pesados
+unreal/
+previas/
+entrega/
+*.blend
+*.blend1
+*.mp4
+*.png
+*.jpg
+__pycache__/
