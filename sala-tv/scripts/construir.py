@@ -302,7 +302,7 @@ def sofa():
     casca(enc, linho, .13, Lt-.05, .5, gomo)
     for z, dd in ((.381, -.004), (.264, -.004)):          # vivo (debrum)
         pt = []
-        for s in np.linspace(.012, Lt-.012, 150): o, nn = cam(s); w = o+nn*(dd+.006); pt.append(P(w.x, w.y, z-(.006 if z > .3 else 0)))
+        for s in np.unique(np.concatenate([np.linspace(.003, Lt-.003, 150), np.linspace(.003, .05, 12), Lt-np.linspace(.003, .05, 12)])): o, nn = cam(s); e = min(s, Lt-s); w = o+nn*(dd+.006+.038*(max(0, .035-e)/.035)**2+.007*(e < .005)); pt.append(P(w.x, w.y, z-(.006 if z > .3 else 0)-(z-.32)*.10*(max(0, .035-e)/.035)**2))       # a ponta acompanha a quina e entra no pano
         p.tubo(pt, .0042, linho, 8)
     for s, dd in ((.10, .09), (.10, .55), (L1+.3, .1), (L1+L2*.5, .56), (L1+L2, .1), (Lt-.10, .09), (Lt-.10, .55)): o, nn = cam(s); w = o+nn*dd; b = P(w.x, w.y); p.perna(b+Z*.137, b+(b-P(-1.7, -2.2)).normalized()*.018, .021, .012, nog, 16)
     p.normais(); return p.fim("MOVEIS", "medido", REF, tol=.10, ang=50)
