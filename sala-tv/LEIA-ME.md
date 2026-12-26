@@ -9,7 +9,11 @@ Cameras na colecao CAMS: CAM_REF repete a foto; ela fica fora da sala, atras de 
 Colecoes: ARQ, CORTINA, MOVEIS, OBJETOS, QUADROS, LUZ_DIA, LUZ_PRATICAS (abajur e globo, desligadas), EXTERIOR, BLOQUEIO_LUZ.
 Mudou a luz ou moveu movel grande: selecionar `Sonda_indireta` e assar de novo (Object Data > Bake > Bake Light Cache).
 
+Camadas de uso (poeira, dedos, desgaste): nodes com rotulo `realismo` em cada material, so no .blend.
+Para mudar a dose: `scripts/uso.py`, tabela USO, e rodar `construir.py` com SALA_USO=1.
+
 ## No Unreal
+O pacote sai da mesma cena, com os moveis desalinhados igual, mas SEM as camadas de uso: elas nao exportam.
 Refazer: luz; vidros; cortina e cupula do abajur (translucidez nao passa: usar Two Sided Foliage); o verniz (clear coat). Paredes sao de uma face.
 Conferir a escala na importacao: Movel_TV tem 0,925 m de largura.
 Exterior e so um cartao com foto: trocar se a camera andar perto da janela.

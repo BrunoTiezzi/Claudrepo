@@ -167,10 +167,10 @@ p.fim("OBJETOS", "medido", REF, tol=.05)
 p = Peca("Enfeites_TV"); p.torno([(0, 0), (.022, 0), (.026, .012), (.020, .026), (.024, .034), (.016, .036), (0, .034)], loica, 28, Matrix.Translation(P(-1.19, -.27, 1.005))); p.torno([(0, 0), (.016, 0), (.018, .02), (.008, .038), (.012, .055), (0, .062)], nog, 20, Matrix.Translation(P(-.70, -.20, 1.005))); p.fim("OBJETOS", "estimado", REF)
 # ------------------------------------------------------------- som
 def caixa_som(nome, x):
-    p = Peca(nome); w, d, h = .166, .20, .225; c = P(x, -.225, .612+h/2); yf = -.325; p.caixa((w, d, h), c, cinza, .006, 3); p.caixa((w-.02, .004, h-.02), P(x, yf-.001, .612+h/2), preto, .002)
+    p = Peca(nome); w, d, h = .166, .20, .225; c = P(x, -.225, .610+h/2); yf = -.325; p.caixa((w, d, h), c, cinza, .006, 3); p.caixa((w-.02, .004, h-.02), P(x, yf-.001, .610+h/2), preto, .002)
     def cone(z, r):
         M = Matrix.Translation(P(x, yf-.003, z)) @ rotm((90, 0, 0)); p.torno([(r*1.16, 0), (r*1.16, .004), (r*1.02, .006), (r, .003)], cromo, 44, M); p.torno([(r, .003), (r*.93, .007), (r*.85, .003), (r*.36, -.014)], borr, 44, M); p.torno([(r*.36, -.014), (r*.30, -.004), (r*.15, .001), (0, .002)], cinza, 32, M)
-    cone(.612+.086, .056); cone(.612+.174, .021); p.caixa((.07, .003, .014), P(x+.03, yf-.004, .612+.206), prata, .001, 1); return p.fim("OBJETOS", "medido", REF, tol=.04)
+    cone(.610+.086, .056); cone(.610+.174, .021); p.caixa((.07, .003, .014), P(x+.03, yf-.004, .610+.206), prata, .001, 1); return p.fim("OBJETOS", "medido", REF, tol=.04)
 caixa_som("Caixa_som_esq", -2.325); caixa_som("Caixa_som_dir", -1.815)
 p = Peca("Receiver"); xa, xb = -2.232, -1.904; w = xb-xa; z = .622; h = .145; xm = (xa+xb)/2; p.caixa((w, .24, h), P(xm, -.21, z+h/2), cinza, .004); yf = -.335; p.caixa((w+.006, .012, h+.004), P(xm, yf+.004, z+h/2), prata, .003)
 p.caixa((w*.74, .004, .052), P(xa+w*.41, yf-.003, z+h*.66), dial, .001); p.caixa((w*.68, .001, .002), P(xa+w*.41, yf-.0056, z+h*.66), latao, 0); p.caixa((.002, .001, .042), P(xa+w*.50, yf-.0056, z+h*.66), mat("ponteiro", (220, 60, 30), .4), 0)
@@ -182,7 +182,7 @@ for k in range(5): p.caixa((.013, .009, .008), P(xa+.03+k*.022, yf-.004, z+h*.20
 for x in (xa+.03, xb-.03):
     for y in (-.31, -.12): p.torno([(0, 0), (.011, 0), (.012, .011), (0, .011)], preto, 14, Matrix.Translation(P(x, y, .611)))
 p.fim("OBJETOS", "medido", REF, tol=.04)
-p = Peca("Gravador_portatil"); c = P(-2.325, -.22, .837+.016); p.caixa((.135, .085, .032), c, prata, .004); p.caixa((.08, .05, .003), c+Vector((-.015, -.008, .017)), dial, .001)
+p = Peca("Gravador_portatil"); c = P(-2.325, -.22, .835+.016); p.caixa((.135, .085, .032), c, prata, .004); p.caixa((.08, .05, .003), c+Vector((-.015, -.008, .017)), dial, .001)
 for k in range(4): p.caixa((.013, .010, .006), c+Vector((.048, -.030+k*.017, .018)), preto, .001, 1)
 p.fim("OBJETOS", "estimado", REF)
 # ------------------------------------------------------------- mesa de centro
@@ -240,7 +240,7 @@ for j in range(ny+1):
     li = []; lu = []
     for i in range(nx+1):
         u, v = i/nx, j/ny; bd = min(i, nx-i, j, ny-j); z = .017*min(1, (bd+.15)/2.2)**.5+.0022*H[j, i]*(bd > 1); ex = .004*math.sin(j*1.7+3*math.sin(j*.31)) if i in (0, nx) else 0; ey = .004*math.sin(i*1.9+3*math.sin(i*.27)) if j in (0, ny) else 0
-        li.append(P(x0+(x1-x0)*u+ex, y0+(y1-y0)*v+ey, max(z, .001))); lu.append(((x1-x0)*u/.62, (y1-y0)*v/.62))
+        li.append(P(x0+(x1-x0)*u+ex, y0+(y1-y0)*v+ey, max(z, .001) if bd else .0004)); lu.append(((x1-x0)*u/.62, (y1-y0)*v/.62))
     pt.append(li); uv.append(lu)
 p.grade(pt, tap, uv, inv=True); p.fim("MOVEIS", "medido", REF, tol=.08, ang=180)
 # ------------------------------------------------------------- sofa curvo
@@ -306,6 +306,7 @@ def poltrona():
     for s in (-1, 1): p.perna((s*.27, -.47, .84), (s*.27, -.262, .20), .012, .014, nog, 12, M=M)
     p.caixa((.56, .02, .045), (0, -.468, .80), nog, .004, veio="x", grao="v", rot=(-18, 0, 0), M=M); p.normais(); return p.fim("MOVEIS", "medido", REF, tol=.06, ang=50)
 poltrona()
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "uso.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "luz.py")).read())
 tri = sum(len(o.data.polygons) and sum(len(f.vertices)-2 for f in o.data.polygons) for o in bpy.data.objects if o.type == "MESH"); print("OBJETOS", len(bpy.data.objects), "TRIANGULOS", tri)
 bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.environ["SALA_BLEND"])
