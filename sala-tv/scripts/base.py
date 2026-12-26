@@ -50,7 +50,7 @@ def lin(c): return tuple((v/255/12.92 if v/255 <= .04045 else ((v/255+.055)/1.05
 
 class Peca:
     """Junta partes numa malha so, com varios materiais."""
-    def __init__(s, nome): s.nome = nome; s.bm = bmesh.new(); s.uv = s.bm.loops.layers.uv.new("UVMap"); s.mats = []
+    def __init__(s, nome): s.nome = nome; s.bm = bmesh.new(); s.uv = s.bm.loops.layers.uv.new("UVMap"); s.mats = []; s.degrau = 0.0; s.k = 0
     def mi(s, m):
         if m not in s.mats: s.mats.append(m)
         return s.mats.index(m)
@@ -60,6 +60,7 @@ class Peca:
         for f in bm.faces: f.material_index = i; f.smooth = True
         me = bpy.data.meshes.new("t"); bm.to_mesh(me); bm.free(); s.bm.from_mesh(me); bpy.data.meshes.remove(me)
     def caixa(s, dim, pos, m, bev=.003, seg=2, veio="x", tile=1.0, rot=(0, 0, 0), M=None, grao="u"):
+        if s.degrau: g = 2*s.degrau*(s.k % 7); s.k += 1; dim = [max(d*.5, d-g) for d in dim]       # caixas que se cruzam nunca ficam no mesmo plano (pisca no Unreal)
         bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=dim, verts=bm.verts)
         if bev: bmesh.ops.bevel(bm, geom=bm.edges[:], offset=min(bev, min(dim)*.45), segments=seg, profile=.5, affect="EDGES", clamp_overlap=True)
         uvbox(bm, veio, tile, grao); s._add(bm, m, (M or Matrix()) @ Matrix.Translation(pos) @ rotm(rot))

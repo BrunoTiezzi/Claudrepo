@@ -68,7 +68,7 @@ moldura("Sanca", [(0, s0), (.012, s0), (.012, s0+.022)]+[(.012+.058*(k/6)**1.7, 
 rod = [(.018, 0), (.018, .095), (.014, .103), (.014, .112), (.008, .125), (0, .13)]; g = .09
 moldura("Rodape", rod, {"TV_a": (*T["TV"], 0, PORTA[0]-g, 1, 0), "TV_b": (*T["TV"], PORTA[1]+g, L, 0, 1), **{k: (*T[k], 0, L, 1, 1) for k in ("Janela", "Sul_removivel", "Oeste_removivel")}}, esm)
 # porta
-p = Peca("Porta"); a, b, _, h = PORTA; xa, xb = a-C, b-C; y0 = C
+p = Peca("Porta"); p.degrau = 0.0005; a, b, _, h = PORTA; xa, xb = a-C, b-C; y0 = C
 for x in (xa-g/2, xb+g/2): p.caixa((g, .028, h+g), (x, y0-.014, (h+g)/2), bra, .006, 3)
 p.caixa((b-a+2*g, .030, g), ((xa+xb)/2, y0-.015, h+g/2), bra, .006, 3)
 for x in (xa+.012, xb-.012): p.caixa((.024, .12, h), (x, y0+.06, h/2), bra, .002)
@@ -81,7 +81,7 @@ p.torno([(0, 0), (.026, 0), (.026, .005), (.010, .008), (.010, .034), (.024, .04
 p.fim("ARQ", "estimado", "so o batente direito aparece na referencia")
 # janelas
 def janela(nome, JAN, folhas, evid):
-    p = Peca(nome); u0, u1, z0, z1 = JAN; J = lambda u, z, d=0: Vector((C+d, C-u, z)); prof = .15; um = (u0+u1)/2
+    p = Peca(nome); p.degrau = 0.0005; u0, u1, z0, z1 = JAN; J = lambda u, z, d=0: Vector((C+d, C-u, z)); prof = .15; um = (u0+u1)/2
     def cx(u, z, du, dz, d, e, m=bra, bev=.004): p.caixa((e, du, dz), J(u, z, d), m, bev)
     for u in (u0+.012, u1-.012): cx(u, (z0+z1)/2, .024, z1-z0, prof/2, prof)
     cx(um, z1-.012, u1-u0, .024, prof/2, prof); cx(um, z0+.012, u1-u0, .024, prof/2, prof)
@@ -134,7 +134,7 @@ def fr_som(p, a, b, y, z0, z1):
     p.caixa((b-a-.004, .018, z1-z0-.004), P((a+b)/2, y+.009, (z0+z1)/2), teca, .0025, veio="x"); p.torno([(0, 0), (.006, 0), (.006, .010), (.012, .014), (.013, .02), (.008, .025), (0, .026)], latao, 20, Matrix.Translation(P((a+b)/2+.02, y, z1-.075)) @ rotm((90, 0, 0)))
 rack("Movel_som", -2.42, -1.73, -.38, -.03, .29, .61, [((-2.34, -.32), (-2.38, -.36)), ((-1.81, -.32), (-1.77, -.36)), ((-2.34, -.09), (-2.38, -.05)), ((-1.81, -.09), (-1.77, -.05))], fr_som)
 # ------------------------------------------------------------- TV
-p = Peca("Televisor"); x0, x1, zt, zb, yf, yb = -1.39, -.578, 1.005, .585, -.37, -.05; w = x1-x0; h = zt-zb; c = P((x0+x1)/2, (yf+yb)/2, (zt+zb)/2); d = yb-yf; e = .014
+p = Peca("Televisor"); p.degrau = 0.00015; x0, x1, zt, zb, yf, yb = -1.39, -.578, 1.005, .585, -.37, -.05; w = x1-x0; h = zt-zb; c = P((x0+x1)/2, (yf+yb)/2, (zt+zb)/2); d = yb-yf; e = .014
 p.caixa((w, d, e), c+Z*(h/2-e/2), teca, .004, veio="x"); p.caixa((w, d, e), c-Z*(h/2-e/2), teca, .004, veio="x")
 for s in (-1, 1): p.caixa((e, d, h-2*e), c+X*s*(w/2-e/2), teca, .002, veio="y")
 p.caixa((w-2*e, d-.03, h-2*e), c+Y*.012, cinza, .002); p.caixa((w*.55, .07, h*.55), c+Y*(d/2+.02), cinza, .02)
@@ -172,7 +172,7 @@ def caixa_som(nome, x):
         M = Matrix.Translation(P(x, yf-.003, z)) @ rotm((90, 0, 0)); p.torno([(r*1.16, 0), (r*1.16, .004), (r*1.02, .006), (r, .003)], cromo, 44, M); p.torno([(r, .003), (r*.93, .007), (r*.85, .003), (r*.36, -.014)], borr, 44, M); p.torno([(r*.36, -.014), (r*.30, -.004), (r*.15, .001), (0, .002)], cinza, 32, M)
     cone(.610+.086, .056); cone(.610+.174, .021); p.caixa((.07, .003, .014), P(x+.03, yf-.004, .610+.206), prata, .001, 1); return p.fim("OBJETOS", "medido", REF, tol=.04)
 caixa_som("Caixa_som_esq", -2.325); caixa_som("Caixa_som_dir", -1.815)
-p = Peca("Receiver"); xa, xb = -2.232, -1.904; w = xb-xa; z = .622; h = .145; xm = (xa+xb)/2; p.caixa((w, .24, h), P(xm, -.21, z+h/2), cinza, .004); yf = -.335; p.caixa((w+.006, .012, h+.004), P(xm, yf+.004, z+h/2), prata, .003)
+p = Peca("Receiver"); p.degrau = 0.00015; xa, xb = -2.232, -1.904; w = xb-xa; z = .622; h = .145; xm = (xa+xb)/2; p.caixa((w, .24, h), P(xm, -.21, z+h/2), cinza, .004); yf = -.335; p.caixa((w+.006, .012, h+.004), P(xm, yf+.004, z+h/2), prata, .003)
 p.caixa((w*.74, .004, .052), P(xa+w*.41, yf-.003, z+h*.66), dial, .001); p.caixa((w*.68, .001, .002), P(xa+w*.41, yf-.0056, z+h*.66), latao, 0); p.caixa((.002, .001, .042), P(xa+w*.50, yf-.0056, z+h*.66), mat("ponteiro", (220, 60, 30), .4), 0)
 for k in range(17): p.caixa((.0012, .001, .008 if k % 4 else .014), P(xa+w*.09+k*w*.04, yf-.0056, z+h*.80), marfim, 0)
 def botao(x, zz, r, l=.016): p.torno([(0, 0), (r, 0), (r, l*.8), (r*.9, l), (0, l)], cromo, 32, Matrix.Translation(P(x, yf-.003, zz)) @ rotm((90, 0, 0)), mod=lambda a, z: 1+.02*math.cos(18*a))
@@ -197,7 +197,7 @@ q = random.Random(2)
 for k in range(22): a, r = q.random()*6.28, q.uniform(0, .055); p.torno([(0, 0), (.006, .003), (.004, .008), (0, .009)], (mat("comida_a", (150, 70, 34), .6), mat("comida_b", (92, 104, 48), .6), mat("comida_c", (206, 168, 96), .6))[k % 3], 8, Matrix.Translation(O+Vector((r*math.cos(a), r*math.sin(a), .008))) @ rotm((q.uniform(-40, 40), q.uniform(-40, 40), 0)) @ Matrix.Diagonal((q.uniform(1, 2.4), q.uniform(.8, 1.5), 1, 1)))
 p.caixa((.165, .016, .0022), O+Vector((.02, -.055, .026)), cromo, .0008, 1, rot=(0, 5, 24)); p.fim("OBJETOS", "medido", REF, tol=.05)
 p = Peca("Copo"); p.torno([(0, 0), (.031, 0), (.033, .004), (.042, .125), (.0405, .1265), (.039, .125), (.0305, .012), (0, .010)], vidro, 48, Matrix.Translation(P(-1.80, -1.90, zt))); o = p.fim("OBJETOS", "medido", REF, tol=.05); o.visible_shadow = False
-p = Peca("Livros"); zc = .124; q = random.Random(9)
+p = Peca("Livros"); p.degrau = 0.00015; zc = .124; q = random.Random(9)
 for w, d, e, cr in ((.29, .22, .030, (196, 186, 166)), (.28, .21, .026, (212, 202, 184)), (.27, .20, .022, (66, 142, 138)), (.26, .19, .018, (52, 120, 122)), (.275, .20, .030, (176, 160, 134)), (.25, .185, .020, (140, 122, 98))):
     M = Matrix.Translation(P(-2.14+q.uniform(-.012, .012), -1.98+q.uniform(-.012, .012), zc+e/2)) @ rotm((0, 0, q.uniform(-7, 9))); m = mat(f"capa_{cr[0]}", cr, .45, coat=.3)
     for s in (-1, 1): p.caixa((w, d, .0026), (0, 0, s*(e/2-.0013)), m, .0008, 1, M=M)
