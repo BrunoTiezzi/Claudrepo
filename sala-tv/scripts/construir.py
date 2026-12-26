@@ -92,7 +92,7 @@ def janela(nome, JAN, folhas, evid):
         m2 = (c0+c1)/2
         for u in (c0+.024, c1-.024): cx(u, (z0+z1)/2, .048, z1-z0-.05, .062, .04)
         for z in (z0+.055, z1-.05): cx(m2, z, c1-c0, .058, .062, .04)
-        cx(m2, 2.02, c1-c0, .036, .062, .036)
+        cx(m2, 2.02, c1-c0, .036, .062, .030)
     p.fim("ARQ", evid, REF if evid == "medido" else "fora do quadro: deduzida pela luz da referencia", tol=.08 if evid == "medido" else None)
     p = Peca(nome+"_vidro"); p.poli([J(u0, z0, .062), J(u1, z0, .062), J(u1, z1, .062), J(u0, z1, .062)], jan, [(0, 0), (1, 0), (1, 1), (0, 1)]); o = p.fim("ARQ", "estimado"); o.visible_shadow = False
 janela("Janela", JAN, 2, "medido"); janela("Janela_2", JAN2, 1, "chutado")
@@ -186,7 +186,7 @@ p = Peca("Gravador_portatil"); c = P(-2.325, -.22, .835+.016); p.caixa((.135, .0
 for k in range(4): p.caixa((.013, .010, .006), c+Vector((.048, -.030+k*.017, .018)), preto, .001, 1)
 p.fim("OBJETOS", "estimado", REF)
 # ------------------------------------------------------------- mesa de centro
-p = Peca("Mesa_centro"); x0, x1, y0, y1, zt = -2.55, -1.455, -2.285, -1.665, .345; c = P((x0+x1)/2, (y0+y1)/2)
+p = Peca("Mesa_centro"); p.degrau = .00015; x0, x1, y0, y1, zt = -2.55, -1.455, -2.285, -1.665, .345; c = P((x0+x1)/2, (y0+y1)/2)
 p.caixa((x1-x0, y1-y0, .024), c+Z*(zt-.012), teca, .008, 4, veio="x"); p.caixa((x1-x0-.16, y1-y0-.14, .016), c+Z*.115, teca, .004, veio="x")
 for s in (-1, 1):
     p.caixa((x1-x0-.20, .018, .034), c+Vector((0, s*(y1-y0-.17)/2, zt-.041)), teca, .002, veio="x"); p.caixa((.018, y1-y0-.17, .034), c+Vector((s*(x1-x0-.20)/2, 0, zt-.041)), teca, .002, veio="y")
