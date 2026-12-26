@@ -159,7 +159,10 @@ def anel(l0, y0, l1, y1, m):
     n = len(l0); p.grade([[F(cu+u, cz+z, y0) for u, z in l0+[l0[0]]], [F(cu+u, cz+z, y1) for u, z in l1+[l1[0]]]], m, [[(i/n, 0) for i in range(n+1)], [(i/n, .05) for i in range(n+1)]], inv=False)
 ex, me_, vi = retr(bw/2-.002, h/2-.014, .012), retr(A+.012, B+.012, .06), retr(A, B, .055); fu = retr(A-.012, B-.012, .05)
 anel(ex, .012, ex, -.004, prata); anel(ex, -.004, me_, -.008, prata); anel(me_, -.008, vi, -.002, cromo); anel(vi, -.002, fu, .016, preto)
-nr = 10; n = len(fu); G = [[F(cu+u*k/nr, cz+z*k/nr, .014-.026*(1-(k/nr)**2)) for u, z in fu+[fu[0]]] for k in range(nr, -1, -1)]
+fu = [(a0+(b0-a0)*t/m, a1+(b1-a1)*t/m) for (a0, a1), (b0, b1) in zip(fu, fu[1:]+fu[:1]) for m in [max(1, round(math.hypot(b0-a0, b1-a1)/.018))] for t in range(m) if math.hypot(b0-a0, b1-a1) > 1e-6]      # lados retos tambem precisam de pontos para curvar
+nr = 24; n = len(fu); bojo = lambda u, z: -.008+.014*(u/(A-.012))**2+.007*(z/(B-.012))**2      # tubo e uma calota: profundidade por posicao, nao por anel (anel deixa vinco em X no reflexo)
+G = [[F(cu+u*k/nr, cz+z*k/nr, bojo(u*k/nr, z*k/nr)) for u, z in fu+[fu[0]]] for k in range(nr, -1, -1)]
+p.grade([[F(cu+u, cz+z, .016) for u, z in fu+[fu[0]]], G[0]], preto, [[(k/n, 0) for k in range(n+1)], [(k/n, .02) for k in range(n+1)]])
 p.grade(G, tela, [[(.5+.5*k/nr*u/A, .5+.5*k/nr*z/B) for u, z in fu+[fu[0]]] for k in range(nr, -1, -1)])
 px0, px1 = .014+bw+.002, w-.014; pc = (px0+px1)/2; pw = px1-px0
 p.caixa((pw, .016, h-.028), F(pc, h/2, .004), prata, .004, 3); p.caixa((pw-.02, .006, h-.05), F(pc, h/2, -.006), cinza, .002)
