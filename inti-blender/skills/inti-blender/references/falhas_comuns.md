@@ -19,6 +19,8 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | Cor do MP4 não bate com o HEX (`#02FD03`) | Esperado: H.264 tem perda. ~80 % dos pixels saem exatos; bordas misturam | Não é falha. A prova do contrato é o PNG do gate |
 | Hero "ocupa 0 % do quadro" só no último frame | O move tira o hero de quadro no fim | Corrigir o move, ou passar `exigir=[]` se o shot é mesmo sem hero |
 | Legenda do prompt cita cor que não aparece no vídeo | Manifesto gerado sem `visiveis=` | `manifesto(shot, cena, visiveis=gate["visiveis"])` |
+| Objeto some no CLAY contra a mesa ou o chão, mas aparece no ID; cilindro com gomos | `passes.py` / `blocar.py` antigos: cinza sobre cinza | Usar os atuais (hero e personagem mais claros, contorno, lado liso). Objeto já criado: `_suavizar_lados(obj)` |
+| Manifesto diz 47 frames num clipe de 48 | `exportar_prompt.py` antigo contava intervalos | Usar o atual |
 | Dois renders exatamente iguais depois de uma mudança | A mudança não chegou: script antigo ainda no namespace, ou outro frame/câmera ativo | Colar o script de novo; conferir `scene.camera` e o frame |
 
 ## Render e versão do Blender

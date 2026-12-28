@@ -1,5 +1,5 @@
 {
   "name": "inti-blender",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Blender para cinema e publicidade. Uso principal: blocking 3D como conditioning para vídeo IA (câmera Super 35, passes CLAY e ID, manifesto de prompt). Também: imagem ou vídeo final em Cycles/EEVEE, cenário para virtual production e Unreal, lugar real em metros, foto em 3D, animação e mocap. Substitui a inti-blocking."
 }

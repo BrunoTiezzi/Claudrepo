@@ -21,6 +21,7 @@
 
 import bpy
 import os
+from contextlib import contextmanager
 
 # Qualidade do H.264. O ID usa a mais alta que ainda toca em qualquer player
 # (LOSSLESS trocaria o perfil para 4:4:4, que plataforma de video recusa).
@@ -70,8 +71,9 @@ def _matcap(sh):
 
 
 def config_pass_clay():
-    """Matcap cinza com sombreamento e leve cavity: volume e profundidade
-    legiveis. AA ligado — aqui a suavidade ajuda a leitura."""
+    """Matcap cinza com sombreamento, leve cavity e contorno fino. AA ligado
+    — aqui a suavidade ajuda a leitura. O contorno do Workbench e fraco; quem
+    separa o hero da mesa e o cinza de _cinzas_do_clay(), usado no render."""
     scn = bpy.context.scene
     scn.render.engine = "BLENDER_WORKBENCH"
     sh = scn.display.shading
@@ -81,9 +83,32 @@ def config_pass_clay():
     sh.single_color = (0.62, 0.62, 0.62)
     sh.show_cavity = True
     sh.show_shadows = False
-    sh.show_object_outline = False
+    sh.show_object_outline = True
+    sh.object_outline_color = (0.0, 0.0, 0.0)
     sh.background_type = "THEME"
     scn.display.render_aa = "8"
+
+
+CINZA_CLAY = {"hero": .9, "personagem": .9}       # linear; o resto fica em .5
+
+
+@contextmanager
+def _cinzas_do_clay():
+    """So durante o render do CLAY: hero e personagem num cinza mais claro.
+    Objeto cinza visto de cima some contra mesa cinza (visto num shot real). A
+    cor do contrato volta identica no fim, mesmo se o render falhar."""
+    scn = bpy.context.scene
+    antes = [(o, tuple(o.color)) for o in scn.objects]
+    try:
+        for o, _c in antes:
+            v = CINZA_CLAY.get(o.get("categoria"), .5)
+            o.color = (v, v, v, 1.0)
+        scn.display.shading.color_type = "OBJECT"
+        yield
+    finally:
+        for o, c in antes:
+            o.color = c
+        scn.display.shading.color_type = "SINGLE"
 
 
 def config_pass_id():
@@ -159,7 +184,11 @@ def render_shot_pass(shot, passe, dir_saida, frame_ini=1, frame_fim=None):
     os.makedirs(dir_saida, exist_ok=True)
     caminho = os.path.join(dir_saida, f"SHOT_S{shot:02d}_{passe}.mp4")
     _config_saida_video(scn, caminho, frame_ini, frame_fim, crf)
-    bpy.ops.render.render(animation=True)
+    if passe == "CLAY":
+        with _cinzas_do_clay():
+            bpy.ops.render.render(animation=True)
+    else:
+        bpy.ops.render.render(animation=True)
     if not os.path.exists(caminho):
         raise RuntimeError(f"O render terminou mas {caminho} nao existe.")
     return caminho
@@ -181,7 +210,11 @@ def render_still(shot, dir_saida, frame=None):
             dir_saida, f"SHOT_S{shot:02d}_{passe}_f{scn.frame_current:04d}.png"
         )
         _config_saida_png(scn, caminho)
-        bpy.ops.render.render(write_still=True)
+        if passe == "CLAY":
+            with _cinzas_do_clay():
+                bpy.ops.render.render(write_still=True)
+        else:
+            bpy.ops.render.render(write_still=True)
         saidas.append(caminho)
     return saidas
 

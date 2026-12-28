@@ -167,7 +167,8 @@ real (tipos e intensidades em `references/cena_final.md`). O manifesto separa o 
 **Dois passes animados por câmera**, mesma resolução, mesmo range de frames:
 
 - `PASS_CLAY` — Workbench matcap cinza com sombreamento: leitura de volume,
-  profundidade e composição. É o conditioning de geometria.
+  profundidade e composição. É o conditioning de geometria. Hero e personagem saem num cinza mais
+  claro, só nesse render, para não sumirem contra mesa e chão.
 - `PASS_ID` — Workbench Flat, cores puras: a legenda espacial em movimento. Mantém a
   correspondência cor→asset ao longo do move inteiro (segura identidade em pans largos).
 

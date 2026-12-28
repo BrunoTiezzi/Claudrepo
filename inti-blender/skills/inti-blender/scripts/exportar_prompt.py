@@ -90,7 +90,7 @@ def dados_camera(shot, frame_ini=None, frame_fim=None):
             "pan_graus": round(dpan, 1),
             "tilt_graus": round(b["tilt"] - a["tilt"], 1),
             "lente_fim_mm": round(b["lente"], 1),
-            "frames": f1 - f0,
+            "frames": f1 - f0 + 1,              # duracao do clipe, nao os intervalos
             "fps": scn.render.fps,
         }
         parado = (move["deslocamento_m"] < 0.01 and abs(move["pan_graus"]) < 0.5

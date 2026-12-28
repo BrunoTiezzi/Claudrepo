@@ -58,12 +58,20 @@ def caixa(nome, categoria, dim, local=(0, 0, 0), rot_z=0.0,
     return obj, hx
 
 
+def _suavizar_lados(obj):
+    """Lado do cilindro liso, tampas planas: sem isso o CLAY mostra gomos que
+    a IA de video copia como faceta."""
+    for p in obj.data.polygons:
+        p.use_smooth = len(p.vertices) <= 4
+
+
 def cilindro(nome, categoria, raio, altura, local=(0, 0, 0),
              ref_slot=None, hex_fixo=None,
              evidencia="estimado", fonte="", tol_m=None):
     """Volume vertical/organico (arvore, poste, garrafa). Base no chao."""
-    bpy.ops.mesh.primitive_cylinder_add(radius=raio, depth=altura)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=raio, depth=altura)
     obj = bpy.context.active_object
+    _suavizar_lados(obj)
     obj.name = nome
     obj.location = (local[0], local[1], local[2] + altura / 2.0)
     _link(obj)
@@ -111,6 +119,7 @@ def proxy_humano(nome, altura=1.75, local=(0, 0, 0), rot_z=0.0,
     bpy.ops.object.join()
     obj = bpy.context.active_object
     obj.name = nome
+    _suavizar_lados(obj)
     obj.rotation_euler[2] = math.radians(rot_z)
     if referencia:
         _link(obj, "PROXIES")

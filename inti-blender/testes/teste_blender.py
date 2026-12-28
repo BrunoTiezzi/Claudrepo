@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 import bpy
+import numpy as np
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
@@ -111,7 +112,39 @@ hero = bpy.data.objects[d["hero"]]
 centro = hero.matrix_world @ (sum((Vector(c) for c in hero.bound_box), Vector()) / 8)
 real = (Vector((0, -11, 6.0)) - centro).length
 assert real > 5 and abs(d["distancia_hero_m"] - real) < 0.01, (d, real)
+assert "em 12 frames" in m, m
 print("video e manifesto: ok")
+
+# 6b. cena real que falhou: pote visto de cima sobre mesa cinza tem de ler no CLAY
+nova_cena()
+g["caixa"]("mesa", "prop", (1.6, .8, .75))
+pote, _ = g["cilindro"]("pote", "hero", .05, .12, (0, 0, .75))
+assert {p.use_smooth for p in pote.data.polygons} == {True, False}
+g["add_camera_shot"](1, 35, (0, -1.0, 1.2), (90 - 17.7, 0, 0))
+cor = tuple(pote.color)
+clay, idp = g["render_still"](1, OUT)
+
+
+def lum(c):
+    i = bpy.data.images.load(c, check_existing=False)
+    a = np.empty(len(i.pixels), np.float32)
+    i.pixels.foreach_get(a)
+    return a.reshape(i.size[1], i.size[0], -1)[..., :3]
+
+
+I, C = lum(idp), lum(clay).mean(2)
+m = (I[..., 1] > .9) & (I[..., 0] < .1) & (I[..., 2] < .1)
+yy, xx = np.nonzero(m)
+meio = xx[yy == yy.max()].astype(int)
+col = range(int(meio.mean()) - 40, int(meio.mean()) + 41, 4)
+q = []
+for x in col:                                             # borda de cima: tampa contra a mesa
+    y = np.nonzero(m[:, x])[0].max()
+    q.append(abs(C[y + 10, x] - C[y - 10, x]))
+assert tuple(pote.color) == cor, "o CLAY mexeu na cor do contrato"
+assert g["verificar_id"](idp)["ok"]
+assert min(q) > .1, f"pote some no CLAY: contraste {min(q):.3f}"
+print(f"CLAY: o pote separa da mesa (contraste minimo {min(q):.2f})")
 
 # 7. camera a partir de linhas: recupera uma camera conhecida
 W, H = 2400, 1350
