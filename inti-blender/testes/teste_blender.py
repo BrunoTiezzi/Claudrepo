@@ -144,6 +144,17 @@ for x in col:                                             # borda de cima: tampa
 assert tuple(pote.color) == cor, "o CLAY mexeu na cor do contrato"
 assert g["verificar_id"](idp)["ok"]
 assert min(q) > .1, f"pote some no CLAY: contraste {min(q):.3f}"
+
+# 6c. gate: aceita so o arredondamento do Workbench (1 nivel, <= 20 px em 1080p)
+_ler, _px = g["_pixels_png"], g["_pixels_png"](idp)
+def _com(n, d):
+    p = _px.copy(); i = np.nonzero((p == g["hex_para_bytes"](pote["hex"])).all(1))[0][:n]
+    p[i, 0] += d; g["_pixels_png"] = lambda _c: p
+    try: return g["verificar_id"](idp)["ok"]
+    finally: g["_pixels_png"] = _ler
+_max = int(g["ARREDONDA"] * len(_px))
+assert _com(_max, 1) and not _com(_max + 1, 1) and not _com(1, 2) and not _com(1, 128)
+print("gate: 1 nivel em", _max, "px passa; mais pixels ou mais niveis reprovam")
 print(f"CLAY: o pote separa da mesa (contraste minimo {min(q):.2f})")
 
 # 7. camera a partir de linhas: recupera uma camera conhecida

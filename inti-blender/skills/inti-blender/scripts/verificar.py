@@ -73,15 +73,27 @@ def analisar_id(arr, cores, tol=0):
     )
 
 
+ARREDONDA = 1e-5        # fracao do quadro: ~20 pixels em 1080p
+
+
 def verificar_id(caminho_png, tol=0, min_frac=0.002):
     """Confere um PNG do PASS_ID contra o contrato da cena.
 
-    PASSA so se nao houver NENHUM pixel fora do contrato (com tol=0).
+    PASSA so se nao houver NENHUM pixel fora do contrato (com tol=0), fora o
+    arredondamento de 1 nivel do proprio Workbench (ver ARREDONDA).
     min_frac: fracao minima do quadro para um ID contar como visivel
     (0.002 = 0,2 % = ~4 mil pixels em 1080p).
     """
     cores = _contrato()
-    por_cor, fr_estranha, top = analisar_id(_pixels_png(caminho_png), cores, tol)
+    px = _pixels_png(caminho_png)
+    por_cor, fr_estranha, top = analisar_id(px, cores, tol)
+    # O Workbench arredonda 2-3 pixels de borda em 1 nivel (visto: 00AACC ->
+    # 01AACC em 3 de 2 milhoes). So isso passa: 1 nivel E ate ARREDONDA do
+    # quadro. Dither mexe em muitos pixels, AA mexe em muitos niveis: reprovam.
+    if tol == 0 and 0 < fr_estranha <= ARREDONDA:
+        pc1, fr1, top1 = analisar_id(px, cores, 1)
+        if fr1 == 0.0:
+            por_cor, fr_estranha, top = pc1, fr1, top1
     visiveis, ausentes, por_hex = [], [], {}
     for rgb, (hx, nome, cat, _slot) in cores.items():
         por_hex[hx] = por_cor[rgb]
