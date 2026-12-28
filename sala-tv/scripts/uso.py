@@ -1,7 +1,7 @@
-# Uso: tira o alinhamento de regua e veste os materiais (inti-blocking, etapa 7).
+# Uso: tira o alinhamento de regua e veste os materiais (inti-blender, etapa 7).
 # Desalinho sempre. Camadas de material so com SALA_USO=1: sao nodes e nao
 # exportam, entao a versao do Unreal sai desta mesma cena com SALA_USO=0.
-_aqui = os.path.dirname(os.path.abspath(__file__)); _cam = [os.path.join(_aqui, "realismo.py"), os.path.join(_aqui, "..", "..", "inti-blocking", "skills", "inti-blocking", "scripts", "realismo.py")]
+_aqui = os.path.dirname(os.path.abspath(__file__)); _cam = [os.path.join(_aqui, "realismo.py"), os.path.join(_aqui, "..", "..", "inti-blender", "skills", "inti-blender", "scripts", "realismo.py")]
 exec(open(next(c for c in _cam if os.path.exists(c)), encoding="utf-8").read())      # ao lado (pacote) ou na skill (repositorio)
 import base as _base; _mats = _base._mats; _o = bpy.data.objects; bpy.context.view_layer.update()
 for base, filhos, gr, sem in (("Movel_TV", ("Televisor", "Antena", "Enfeites_TV"), 1.2, 3), ("Movel_som", ("Caixa_som_esq", "Caixa_som_dir", "Receiver", "Gravador_portatil"), 1.4, 6), ("Mesa_centro", ("Prato", "Copo", "Livros"), 1.3, 2), ("Mesa_lateral", ("Abajur", "Porta_retrato", "Enfeites_mesinha"), 6, 4)):
