@@ -2,7 +2,7 @@
 # Liquido servido em close: fio, nivel que sobe, espuma, bolhas, vapor.
 # Forma calculada, NAO simulada: roda em segundos em qualquer maquina. Nao faz
 # respingo, onda batendo na parede nem gota soltando. Metodo e limites em
-# references/liquidos.md. Colar setup_cena.py antes.
+# references/liquidos.md. Carregar: carregar('liquidos').
 #
 #   perfil = [(0, .007), (.015, .008), (.026, .062)]      # DENTRO do copo, raio e altura
 #   torno('XICARA', perfil_de_fora_e_dentro, mat)          # peca de revolucao
@@ -69,10 +69,25 @@ def _pontos_torno(P, S, fecha0, fecha1):
     eixo = [(0, 0, P[i][1]) for i, f in ((0, fecha0), (-1, fecha1)) if f]; return np.vstack([V, eixo]) if eixo else V
 
 
-def _objeto_malha(nome, V, F, mats=(), colecao="LIQUIDO"):
+def _liquido_livre(nome):
+    if nome in bpy.data.objects or any(o.get("liquido") == nome for o in bpy.data.objects):
+        raise ValueError(f"'{nome}' ja existe: apagar_liquido('{nome}') antes de refazer, ou outro nome")
+
+
+def apagar_liquido(nome):
+    """Apaga so o que torno, encher, bolhas ou vapor criou com este nome (o fio
+    vai junto com o corpo). Devolve quantos objetos."""
+    L = [o for o in bpy.data.objects if o.get("liquido") == nome]; malhas = {o.data for o in L}
+    for o in L: bpy.data.objects.remove(o, do_unlink=True)
+    for m in malhas:
+        if not m.users: bpy.data.meshes.remove(m)
+    return len(L)
+
+
+def _objeto_malha(nome, V, F, mats=(), colecao="LIQUIDO", de=None):
     me = bpy.data.meshes.new(nome); me.from_pydata([tuple(map(float, v)) for v in V], [], F); me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     for m in mats: me.materials.append(m)
-    o = bpy.data.objects.new(nome, me); _colecao(colecao).objects.link(o); return o  # noqa: F821
+    o = bpy.data.objects.new(nome, me); o["liquido"] = de or nome; _colecao(colecao).objects.link(o); return o  # noqa: F821
 
 
 def torno(nome, perfil, mat=None, lados=128, colecao="LIQUIDO", quina_graus=32.0):
@@ -80,7 +95,7 @@ def torno(nome, perfil, mat=None, lados=128, colecao="LIQUIDO", quina_graus=32.0
     descer por DENTRO na mesma lista, para o vidro ter espessura. Virada de
     mais de quina_graus fica viva: alisada, o vidro escurece como se fosse
     macico. Curva: um ponto a cada 3 a 5 mm, ou a silhueta mostra os cantos."""
-    f0, f1 = perfil[0][0] < 1e-7, perfil[-1][0] < 1e-7; V = _pontos_torno(perfil, lados, f0, f1)
+    _liquido_livre(nome); f0, f1 = perfil[0][0] < 1e-7, perfil[-1][0] < 1e-7; V = _pontos_torno(perfil, lados, f0, f1)
     o = _objeto_malha(nome, V, _faces_torno(len(perfil) - f0 - f1, lados, f0, f1), [mat] if mat else [], colecao); P = np.asarray(perfil, float); d = np.diff(P, axis=0); a = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
     quina = {i + 1 - f0 for i in np.flatnonzero(np.abs((np.diff(a) + math.pi) % (2 * math.pi) - math.pi) > math.radians(quina_graus))}; me = o.data; e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2) // lados
     viva = (e[:, 0] == e[:, 1]) & np.isin(e[:, 0], list(quina)); (me.attributes.get("sharp_edge") or me.attributes.new("sharp_edge", "BOOLEAN", "EDGE")).data.foreach_set("value", viva); me.update(); return o
@@ -111,7 +126,7 @@ def encher(nome, perfil, saida, raio_saida, vazao_ml_s, segundos, inicio=1, inic
     frame), 'chega' (frame em que toca), 'velocidade' e 'raio' na chegada.
     `dentro`: o liquido entra este tanto no copo; sem isso aparece um filete
     de ar entre o vidro e ele."""
-    scn = bpy.context.scene; fps = scn.render.fps / scn.render.fps_base; D = _denso(perfil); total = inicial_ml + vazao_ml_s * segundos; zf = nivel_do_volume(perfil, total); z0 = nivel_do_volume(perfil, inicial_ml)
+    _liquido_livre(nome); scn = bpy.context.scene; fps = scn.render.fps / scn.render.fps_base; D = _denso(perfil); total = inicial_ml + vazao_ml_s * segundos; zf = nivel_do_volume(perfil, total); z0 = nivel_do_volume(perfil, inicial_ml)
     sx, sy, sz = saida; v0 = vazao_ml_s * 1e-6 / (math.pi * raio_saida ** 2)
     if zf + menisco > D[-1, 1]: raise ValueError("nivel final encosta na borda")
     if sz <= zf: raise ValueError("a saida esta abaixo do nivel final")
@@ -135,7 +150,7 @@ def encher(nome, perfil, saida, raio_saida, vazao_ml_s, segundos, inicio=1, inic
         if cauda > 0: r = r * np.sqrt(np.clip((d - cauda) / (3 * raio_saida), 0, 1))
         b = balanco * (d / (sz - z0)) ** 1.5; cx = sx + b * math.sin(2 * math.pi * w[1] * t + q[1]); cy = sy + b * math.sin(2 * math.pi * w[2] * t + q[2]); a = np.arange(S) * 2 * math.pi / S
         FF.append(np.stack([cx[:, None] + r[:, None] * np.cos(a), cy[:, None] + r[:, None] * np.sin(a), np.repeat((sz - d)[:, None], S, 1)], -1).reshape(-1, 3))
-    fio = _objeto_malha(nome + "_FIO", FF[0], _faces_torno(len(U), S, False, False), [mat_fio or mat] if (mat_fio or mat) else [])
+    fio = _objeto_malha(nome + "_FIO", FF[0], _faces_torno(len(U), S, False, False), [mat_fio or mat] if (mat_fio or mat) else [], de=nome)
     fio.data.flip_normals(); _chaves(fio, FF, {f: float(f - inicio) for f in range(inicio, fim + 1)})
     seco = int(math.ceil(inicio + (segundos + cai) * fps)) + 1
     for f, h in ((inicio, False), (seco, True)): fio.hide_render = fio.hide_viewport = h; fio.keyframe_insert("hide_render", frame=f); fio.keyframe_insert("hide_viewport", frame=f)
@@ -159,12 +174,12 @@ def bolhas(nome, perfil, nivel, alvo=(0, 0), n=70, raio_mm=(.35, 2.2), frames=No
     """Nascem onde o fio cai, vao para fora, juntam na parede, estouram. Cada
     uma e um objeto com keyframes: da para apagar ou empurrar na mao.
     nivel: E['nivel'] ou um numero. prontas=True ja comeca com todas (still)."""
-    scn = bpy.context.scene; fps = scn.render.fps / scn.render.fps_base; f0, f1 = frames or (scn.frame_start, scn.frame_end); niv = nivel if callable(nivel) else (lambda f: nivel); rg = np.random.default_rng(semente); alvo = np.array(alvo, float)
+    _liquido_livre(nome); scn = bpy.context.scene; fps = scn.render.fps / scn.render.fps_base; f0, f1 = frames or (scn.frame_start, scn.frame_end); niv = nivel if callable(nivel) else (lambda f: nivel); rg = np.random.default_rng(semente); alvo = np.array(alvo, float)
     R = np.clip(np.exp(rg.normal(math.log(.8), .6, n)), *raio_mm) * 1e-3; mats = mats or mats_bolha(nome); molde = [_malha_bolha(f"{nome}_{i}", mats, rg) for i in range(5)]; dur = max(1, f1 - f0) / fps
     nasce = np.zeros(n) if prontas else rg.uniform(.02, .7, n) * dur; morre = nasce + vida_s * (.3 + rg.exponential(1.0, n)); a = rg.uniform(0, 6.28, n); W = raio_no_nivel(perfil, niv(f0)); ini = np.sqrt(rg.uniform(.02, 1, n)) * W if prontas else rg.uniform(.003, .007, n)
     centro = np.zeros(2) if prontas else alvo; xy = centro + np.stack([np.cos(a), np.sin(a)], 1) * ini[:, None]; g_ = rg.uniform(0, 6.28, n); q_ = np.sqrt(rg.uniform(.10, 1, n)); O = []; r = np.zeros(n); vazio = D0 = _denso(perfil)[0, 1] + .0015
     for i in range(n):
-        o = bpy.data.objects.new(f"{nome}_{i:03d}", molde[i % 5]); o.rotation_euler[2] = float(a[i]); _colecao(nome).objects.link(o); O.append(o)  # noqa: F821
+        o = bpy.data.objects.new(f"{nome}_{i:03d}", molde[i % 5]); o["liquido"] = nome; o.rotation_euler[2] = float(a[i]); _colecao(nome).objects.link(o); O.append(o)  # noqa: F821
     def acomoda(z, voltas):
         W = raio_no_nivel(perfil, z)
         for _ in range(voltas):
@@ -244,7 +259,7 @@ def vapor(nome, base, raio, altura=.10, forca=1.0, sobe_m_s=.09, transparente_m=
     """Caixa de volume com vapor desenhado. Quase nada dentro do copo, branco
     acima da borda (`base` = centro da borda), some no topo. Nao desvia do que
     esta no caminho. Sem sombra: fino demais, e render mais rapido."""
-    R = raio * 1.5; V = [(x * R, y * R, z) for z in (-transparente_m, altura) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    _liquido_livre(nome); R = raio * 1.5; V = [(x * R, y * R, z) for z in (-transparente_m, altura) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     k = _NosLiq("MAT_" + nome); o = _objeto_malha(nome, V, F, [k.mat]); o.data.polygons.foreach_set("use_smooth", [False] * 6); o.location = base; o.visible_shadow = False; o.display_type = "WIRE"
     p = k.n("TexCoord").outputs["Object"]; s = k.n("SeparateXYZ", {0: p}); z = s.outputs[2]; u = k.m("DIVIDE", z, altura)
     sob = k.n("CombineXYZ", {2: k.m("MULTIPLY", k.tempo(sobe_m_s), -1.0)}).outputs[0]; q = k.n("VectorMath", {0: k.n("VectorMath", {0: p, 1: (1, 1, .42)}, operation="MULTIPLY").outputs[0], 1: sob}, operation="ADD").outputs[0]

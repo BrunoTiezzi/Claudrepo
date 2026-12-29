@@ -1,6 +1,7 @@
 # inti-blender / antes_do_render.py
 # Defeitos que so aparecem depois de horas de render, achados em segundos.
 #
+#   preparar_final()                                    # depois de um blocking
 #   E = antes_do_render(); print(relatorio_render(E))   # antes
 #   print(conferir_render('/caminho/quadro.png'))       # depois
 #
@@ -64,6 +65,19 @@ def _checar_material(o, m, E, feitos):
             E.append(("erro", m.name, f"textura sumiu do disco: {n.image.filepath}"))
 
 
+def preparar_final(amostras=256, motor="CYCLES", view="AgX"):
+    """Tira a cena do modo blocking: motor de verdade, denoise, view de foto e
+    dither (sem ele, ceu e parede lisa saem em faixas). O setup_cena desliga
+    os dois ultimos por causa do PASS_ID; os passes devolvem o que estiver."""
+    scn = bpy.context.scene
+    scn.render.engine = motor
+    if motor == "CYCLES":
+        scn.cycles.samples, scn.cycles.use_denoising = amostras, True
+    scn.view_settings.view_transform, scn.view_settings.look = view, "None"
+    scn.render.dither_intensity = 1.0
+    return f"{motor}, {amostras} amostras, {view}, dither 1"
+
+
 def antes_do_render(cam=None, frames=None, grade=(96, 54), min_pct=.15):
     """Lista de (gravidade, quem, problema). Vazia = passou.
 
@@ -77,6 +91,10 @@ def antes_do_render(cam=None, frames=None, grade=(96, 54), min_pct=.15):
         return [("erro", "-", "cena sem camera ativa")]
     E, feitos = [], set()
     dg = bpy.context.evaluated_depsgraph_get()
+    if scn.render.engine == "BLENDER_WORKBENCH":
+        E.append(("erro", "-", "motor do blocking (Workbench): preparar_final()"))
+    if scn.render.dither_intensity == 0 and scn.render.image_settings.color_depth == "8":
+        E.append(("aviso", "-", "dither 0, do blocking: degrade em 8 bits sai em faixas. preparar_final()"))
     if not _tem_luz(scn):
         E.append(("erro", "-", "nenhuma luz, emissor ou mundo aceso: sai preto"))
     for o in scn.objects:

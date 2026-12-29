@@ -21,12 +21,54 @@
 
 import bpy
 import os
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 # Qualidade do H.264. O ID usa a mais alta que ainda toca em qualquer player
 # (LOSSLESS trocaria o perfil para 4:4:4, que plataforma de video recusa).
 CRF_CLAY = "HIGH"
 CRF_ID = "PERC_LOSSLESS"
+
+
+def _ajustes_do_render():
+    scn = bpy.context.scene
+    r, im, ff, vs, sh = scn.render, scn.render.image_settings, scn.render.ffmpeg, scn.view_settings, scn.display.shading
+    # a ordem importa: o motor e o tipo de midia definem quais valores existem
+    for dono, nomes in (
+        (r, ("engine", "filepath", "dither_intensity", "film_transparent", "use_compositing", "use_sequencer")),
+        (im, ("media_type", "file_format", "color_mode", "color_depth", "compression")),
+        (ff, ("format", "codec", "constant_rate_factor", "gopsize", "audio_codec")),
+        (vs, ("view_transform", "look", "exposure", "gamma")),
+        (scn.display, ("render_aa",)),
+        (sh, ("light", "studio_light", "color_type", "single_color", "show_cavity", "show_shadows", "show_object_outline",
+              "object_outline_color", "show_xray", "background_type", "background_color")),
+        (scn, ("frame_start", "frame_end")),
+    ):
+        for n in nomes:
+            if hasattr(dono, n):
+                v = getattr(dono, n)
+                yield dono, n, v if isinstance(v, (str, int, float)) else tuple(v)
+
+
+@contextmanager
+def _devolve_o_render():
+    """Os passes mudam motor, cor, saida e intervalo. Tudo volta no fim, mesmo
+    se o render falhar: a cena pode ja estar pronta para Cycles."""
+    scn = bpy.context.scene
+    antes, cam, quadro = list(_ajustes_do_render()), scn.camera, scn.frame_current
+    # no de composicao ou montagem da cena final mudaria a cor do contrato
+    scn.render.use_compositing = scn.render.use_sequencer = False
+    try:
+        yield
+    finally:
+        for dono, n, v in antes:
+            try:
+                setattr(dono, n, v)
+            except TypeError:
+                pass                       # valor que so existe em outro modo
+        if cam:
+            scn.camera = cam
+        if scn.frame_current != quadro:
+            scn.frame_set(quadro)
 
 
 def _midia(scn, tipo):
@@ -153,8 +195,9 @@ def frames_chave(frame_ini=None, frame_fim=None):
     return sorted({ini, (ini + fim) // 2, fim})
 
 
-def render_shot(shot, dir_saida, frame_ini=1, frame_fim=None):
-    """Renderiza os DOIS passes animados da CAM_S{shot}. Um render por vez,
+def render_shot(shot, dir_saida, frame_ini=None, frame_fim=None):
+    """Renderiza os DOIS passes animados da CAM_S{shot}, no intervalo da cena
+    (o mesmo que o gate conferiu) se nada for passado. Um render por vez,
     em chamadas MCP separadas se a duracao for longa (timeout do socket):
     neste caso chamar render_shot_pass() por pass."""
     resultados = []
@@ -165,30 +208,23 @@ def render_shot(shot, dir_saida, frame_ini=1, frame_fim=None):
     return resultados
 
 
-def render_shot_pass(shot, passe, dir_saida, frame_ini=1, frame_fim=None):
+def render_shot_pass(shot, passe, dir_saida, frame_ini=None, frame_fim=None):
     scn = bpy.context.scene
-    _camera(shot)
-
+    if passe not in ("CLAY", "ID"):
+        raise ValueError("passe deve ser 'CLAY' ou 'ID'")
+    if frame_ini is None:
+        frame_ini = scn.frame_start
     if frame_fim is None:
         frame_fim = scn.frame_end
 
-    if passe == "CLAY":
-        config_pass_clay()
-        crf = CRF_CLAY
-    elif passe == "ID":
-        config_pass_id()
-        crf = CRF_ID
-    else:
-        raise ValueError("passe deve ser 'CLAY' ou 'ID'")
-
     os.makedirs(dir_saida, exist_ok=True)
     caminho = os.path.join(dir_saida, f"SHOT_S{shot:02d}_{passe}.mp4")
-    _config_saida_video(scn, caminho, frame_ini, frame_fim, crf)
-    if passe == "CLAY":
-        with _cinzas_do_clay():
+    with _devolve_o_render():
+        _camera(shot)
+        (config_pass_clay if passe == "CLAY" else config_pass_id)()
+        _config_saida_video(scn, caminho, frame_ini, frame_fim, CRF_CLAY if passe == "CLAY" else CRF_ID)
+        with _cinzas_do_clay() if passe == "CLAY" else nullcontext():
             bpy.ops.render.render(animation=True)
-    else:
-        bpy.ops.render.render(animation=True)
     if not os.path.exists(caminho):
         raise RuntimeError(f"O render terminou mas {caminho} nao existe.")
     return caminho
@@ -198,24 +234,21 @@ def render_still(shot, dir_saida, frame=None):
     """Frame unico nos dois passes (PNG) — para frame inicial de imagem.
     Devolve [caminho_clay, caminho_id]."""
     scn = bpy.context.scene
-    _camera(shot)
-    if frame is not None:
-        scn.frame_set(frame)
-
     os.makedirs(dir_saida, exist_ok=True)
     saidas = []
-    for passe, cfg in (("CLAY", config_pass_clay), ("ID", config_pass_id)):
-        cfg()
-        caminho = os.path.join(
-            dir_saida, f"SHOT_S{shot:02d}_{passe}_f{scn.frame_current:04d}.png"
-        )
-        _config_saida_png(scn, caminho)
-        if passe == "CLAY":
-            with _cinzas_do_clay():
+    with _devolve_o_render():
+        _camera(shot)
+        if frame is not None and frame != scn.frame_current:
+            scn.frame_set(frame)
+        for passe, cfg in (("CLAY", config_pass_clay), ("ID", config_pass_id)):
+            cfg()
+            caminho = os.path.join(
+                dir_saida, f"SHOT_S{shot:02d}_{passe}_f{scn.frame_current:04d}.png"
+            )
+            _config_saida_png(scn, caminho)
+            with _cinzas_do_clay() if passe == "CLAY" else nullcontext():
                 bpy.ops.render.render(write_still=True)
-        else:
-            bpy.ops.render.render(write_still=True)
-        saidas.append(caminho)
+            saidas.append(caminho)
     return saidas
 
 
@@ -223,11 +256,8 @@ def render_checagem(shot, dir_saida, frame_ini=None, frame_fim=None):
     """PNG dos dois passes em inicio, meio e fim do move. E o material do
     gate (verificar.gate_shot): olhar os tres CLAY e conferir os tres ID.
     Devolve {frame: {'CLAY': caminho, 'ID': caminho}}."""
-    scn = bpy.context.scene
-    atual = scn.frame_current
     saida = {}
     for f in frames_chave(frame_ini, frame_fim):
         clay, idp = render_still(shot, dir_saida, f)
         saida[f] = {"CLAY": clay, "ID": idp}
-    scn.frame_set(atual)
     return saida

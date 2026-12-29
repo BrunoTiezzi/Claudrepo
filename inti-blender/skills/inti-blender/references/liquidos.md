@@ -1,7 +1,7 @@
 # Líquido em close — servir, espuma, bolha, vapor
 
 Café, leite, chá, suco, cerveja caindo num copo, visto de perto. Script: `scripts/liquidos.py`
-(colar `setup_cena.py` antes; `camera_viva.py` e `antes_do_render.py` se for a imagem final).
+(`carregar('liquidos')`, que traz também câmera e conferência de render).
 
 ## Escolher o caminho
 
@@ -29,7 +29,11 @@ E = encher('CAFE', dentro, (-.004, -.004, .157), .0023, 3.2, 10, mat=creme, mat_
 bolhas('BOLHAS', dentro, E['nivel'], (-.004, -.004), n=80)
 vapor('VAPOR', (0, 0, .065), .026)
 camera_macro(cam, lambda f: (-.004, -.004, E['nivel'](f)), fstop=11)
+preparar_final(64)
 ```
+
+`E` não sobrevive à chamada seguinte: `encher`, `bolhas` e `camera_macro` vão **na mesma**. Para refazer,
+`apagar_liquido('CAFE')` antes; nome repetido é recusado. Duração em `setup_cena(segundos=...)`.
 
 1. **Copo e volume.** `encher` recusa o que transborda, o que cai fora e o bico afogado. Copo em
    pé, origem no centro da base.
@@ -70,7 +74,7 @@ Still sem animação: `encher(..., inicial_ml=30, ...)` com o frame no meio, e
 
 A cena está em metros, então o **f-stop é o real**. Em cena ampliada 100 vezes, comum em tutorial,
 teria de ser dividido por 100. `camera_macro` devolve quantos milímetros ficam em foco: a 25 cm com
-50 mm e f/11, uns 9 mm; de perto, 1 mm. Para produto, fechar mais (f/16 a f/22) antes de afastar.
+50 mm e f/11, 7,3 mm; de perto, 1 mm. Para produto, fechar mais (f/16 a f/22) antes de afastar.
 Foco sobe junto com o nível: passar a função, não um ponto. O corte de perto do Blender é 10 cm e
 apaga a xícara; o script baixa para 2 mm. Lente abaixo de 24 mm entorta o copo.
 

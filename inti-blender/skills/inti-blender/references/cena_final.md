@@ -1,12 +1,15 @@
 # Cena final no Blender
 
 Para quando a imagem ou o vídeo sai do próprio Blender, sem passar por modelo de vídeo.
-Scripts: `camera_viva.py` (com `tremor_dados.py`), `antes_do_render.py`, `luz.py`, mais o
-`realismo.py`. Colar também `setup_cena.py`, `paleta.py` e `blocar.py`.
+Scripts: `camera_viva.py`, `antes_do_render.py`, `luz.py` e `realismo.py`. Tudo junto:
+`carregar('final')`.
 
 ## Ordem
 
-1. **Medida e câmera** pelo fluxo de blocking. Errar escala aqui custa a cena toda.
+1. **Medida e câmera** pelo fluxo de blocking. Errar escala aqui custa a cena toda. Se não vai haver
+   PASS_ID, criar com `categoria=None`.
+   **Depois, `preparar_final(amostras)`**: liga o Cycles, o AgX, o denoise e o dither, que o setup do
+   blocking deixa desligados.
 2. **Folha de vistas** de cada grupo novo: `folha_vistas(objs, '/abs/folha.png')`. Quatro
    ângulos numa imagem mostram objeto flutuando, torto ou atravessando outro. Leva segundos.
 3. **Luz, depois material, depois uso** (`references/realismo.md`).

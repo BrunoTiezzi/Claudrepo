@@ -6,7 +6,7 @@
 #   gate_shot(shot)    -> inicio, meio e fim do move: ID exato + hero em quadro
 #   autoteste()        -> o verificador reprova um ID estragado? (rodar 1x)
 #
-# Depende de: paleta.py e passes.py na mesma sessao. numpy vem com o Blender.
+# Depende de: paleta.py, passes.py e setup_cena.py. numpy vem com o Blender.
 
 import bpy
 import numpy as np
@@ -137,6 +137,15 @@ def autoteste():
     return "autoteste OK: limpa passa, borda misturada e cor remapeada reprovam"
 
 
+def _hex_repetido():
+    """{hex: [nomes]} de cores do contrato usadas por mais de um objeto."""
+    d = {}
+    for hx, nome, cat, _slot in legenda():  # noqa: F821
+        if cat != "neutro":
+            d.setdefault(hx, []).append(nome)
+    return {hx: n for hx, n in d.items() if len(n) > 1}
+
+
 def conferir_setup():
     """Gate da cena. Devolve a lista de problemas (vazia = passou)."""
     scn = bpy.context.scene
@@ -160,6 +169,9 @@ def conferir_setup():
                 f"'{o.name}' tem escala {tuple(round(s, 3) for s in o.scale)}: "
                 "dimensao mexida a mao. Refazer pelo helper com metros digitados"
             )
+    for hx, nomes in _hex_repetido().items():
+        p.append(f"{' e '.join(repr(n) for n in sorted(nomes))} com a mesma cor {hx} (copia com Shift+D "
+                 "leva a cor junto): registrar(obj, categoria) na copia")
     for o in bpy.data.objects:
         if o.type == "CAMERA" and o.name.startswith("CAM_S"):
             d = o.data
@@ -178,15 +190,18 @@ def gate_shot(shot, dir_saida, frame_ini=None, frame_fim=None,
       - o PASS_ID nao tem nenhum pixel fora do contrato;
       - todo objeto exigido ocupa pelo menos `min_frac` do quadro.
     exigir: nomes de objetos que tem de estar em quadro o move inteiro.
-    Padrao: todos os de categoria 'hero'. Passar [] para um shot sem hero.
+    Padrao: todos os de categoria 'hero'; sem hero na cena, as personagens.
+    Personagem que sai de quadro num shot com hero vira AVISO. Passar [] para
+    um shot em que ninguem precisa ficar.
 
     Devolve {'ok', 'frames', 'visiveis' (HEX vistos em algum frame, para a
     legenda do manifesto), 'relatorio' (texto)}. Abrir os tres CLAY antes de
     declarar o shot pronto: numero nao julga composicao.
     """
     contrato = {v[0]: v for v in _contrato().values()}
+    elenco = [v[1] for v in contrato.values() if v[2] == "personagem"]
     if exigir is None:
-        exigir = [v[1] for v in contrato.values() if v[2] == "hero"]
+        exigir = [v[1] for v in contrato.values() if v[2] == "hero"] or elenco
     hex_de = {v[1]: v[0] for v in contrato.values()}
     faltam = [n for n in exigir if n not in hex_de]
     if faltam:
@@ -195,7 +210,16 @@ def gate_shot(shot, dir_saida, frame_ini=None, frame_fim=None,
     arquivos = render_checagem(shot, dir_saida, frame_ini, frame_fim)  # noqa: F821
     ok = True
     vistos = set()
-    linhas = [f"GATE — SHOT {shot}, frames {sorted(arquivos)}"]
+    scn = bpy.context.scene
+    n = max(arquivos) - min(arquivos) + 1
+    linhas = [f"GATE — SHOT {shot}, frames {sorted(arquivos)}: {n} quadros = {n / scn.render.fps * scn.render.fps_base:.1f} s"]
+    cam = bpy.data.objects.get(f"CAM_S{shot:02d}_LIMPA") or bpy.data.objects[f"CAM_S{shot:02d}"]
+    teclas = [k.co[0] for alvo in (cam, cam.data) for fc in _curvas_da_camera(alvo) for k in fc.keyframe_points]  # noqa: F821
+    if teclas and abs(max(teclas) - max(arquivos)) > 1:
+        linhas.append(f"  AVISO: o move acaba no f{max(teclas):.0f} e o shot no f{max(arquivos)}: a duracao esta certa?")
+    for hx, nomes in _hex_repetido().items():
+        ok = False
+        linhas.append(f"  {hx} em {sorted(nomes)} — FALHOU (uma cor, um objeto)")
     frames = {}
     for f, arq in sorted(arquivos.items()):
         r = verificar_id(arq["ID"], 0, min_frac)
@@ -216,9 +240,16 @@ def gate_shot(shot, dir_saida, frame_ini=None, frame_fim=None,
                 linhas.append(f"  f{f}: '{nome}' ocupa {pct} % do quadro — FALHOU (minimo {min_frac * 100} %)")
             else:
                 linhas.append(f"  f{f}: '{nome}' ocupa {pct} % do quadro")
+        for nome in elenco:
+            if nome not in exigir and r["por_hex_pct"][hex_de[nome]] < min_frac * 100:
+                linhas.append(f"  f{f}: AVISO: personagem '{nome}' fora de quadro")
         linhas.append(f"  f{f}: abrir {arq['CLAY']}")
-    nunca = [f"{v[1]} ({hx})" for hx, v in contrato.items()
-             if v[2] not in ("fundo", "neutro") and hx not in vistos]
+    fora = {hx: max(r["por_hex_pct"].get(hx, 0) for r in frames.values()) for hx, v in contrato.items()
+            if v[2] not in ("fundo", "neutro") and hx not in vistos}
+    miudos = [f"{contrato[hx][1]} ({hx}, {p} %)" for hx, p in fora.items() if p > 0]
+    nunca = [f"{contrato[hx][1]} ({hx})" for hx, p in fora.items() if p == 0]
+    if miudos:
+        linhas.append(f"  Pequeno demais, sai da legenda (menos de {min_frac * 100} %; min_frac muda): " + ", ".join(miudos))
     if nunca:
         linhas.append("  Fora deste shot (saem da legenda): " + ", ".join(nunca))
     if not vistos:

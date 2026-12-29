@@ -1,5 +1,6 @@
 # inti-blender / setup_cena.py
-# Rodar UMA vez por cena, antes de qualquer blocking.
+# Rodar UMA vez por cena, antes de qualquer blocking. So para blocking: a
+# imagem final depois dele pede preparar_final() (antes_do_render.py).
 # Trava: metrico 1u=1m, fps, Color Management Standard, colecoes, chao,
 # proxy humano de referencia.
 
@@ -20,7 +21,9 @@ def _colecao(nome):
     return bpy.data.collections[nome]
 
 
-def setup_cena(fps=FPS_PADRAO, resolucao=RES_PADRAO):
+def setup_cena(fps=FPS_PADRAO, resolucao=RES_PADRAO, segundos=None):
+    """segundos: duracao do shot. Sem ela a cena fica com o fim que tinha, e o
+    padrao do Blender e 250 quadros."""
     scn = bpy.context.scene
 
     # Metrico. Sem isso, nada abaixo vale.
@@ -28,6 +31,10 @@ def setup_cena(fps=FPS_PADRAO, resolucao=RES_PADRAO):
     scn.unit_settings.scale_length = 1.0
 
     scn.render.fps = fps
+    scn.render.fps_base = 1.0
+    if segundos:
+        scn.frame_start = 1
+        scn.frame_end = max(1, round(segundos * fps))
     scn.render.resolution_x, scn.render.resolution_y = resolucao
     scn.render.resolution_percentage = 100
 
@@ -48,20 +55,34 @@ def setup_cena(fps=FPS_PADRAO, resolucao=RES_PADRAO):
     return scn
 
 
-def add_camera_shot(shot, lente_mm=35.0, local=(0, -3.0, 1.5),
-                    rot_graus=(90, 0, 0), sensor=SENSOR_SUPER35):
-    """CAM_S01, CAM_S02... — sensor Super 35 por padrao, fit horizontal.
-    rot_graus em (X, Y, Z): X=90 olha na horizontal; tilt = X-90
-    (86 = tilt -4 graus, apontando levemente para baixo)."""
+def add_camera_shot(shot, lente_mm=None, local=None, rot_graus=None, sensor=None):
+    """CAM_S01, CAM_S02... Cria (35 mm, Super 35, fit horizontal, em (0, -3,
+    1.5) olhando para +Y), ou atualiza a que ja existe: so muda o que for
+    passado. rot_graus em (X, Y, Z): X=90 olha na horizontal; tilt = X-90
+    (86 = tilt -4 graus, apontando levemente para baixo).
+    Camera animada nao muda de lugar por aqui: a animacao venceria."""
     nome = f"CAM_S{shot:02d}"
-    cam_data = bpy.data.cameras.new(nome)
-    cam_data.lens = lente_mm
-    cam_data.sensor_fit = "HORIZONTAL"
-    cam_data.sensor_width = sensor
-    cam = bpy.data.objects.new(nome, cam_data)
-    cam.location = local
-    cam.rotation_euler = tuple(math.radians(a) for a in rot_graus)
-    _colecao("CAMS").objects.link(cam)
+    cam = bpy.data.objects.get(nome)
+    if cam is None:
+        lente_mm, local = lente_mm or 35.0, local or (0, -3.0, 1.5)
+        rot_graus, sensor = rot_graus or (90, 0, 0), sensor or SENSOR_SUPER35
+        cam = bpy.data.objects.new(nome, bpy.data.cameras.new(nome))
+        _colecao("CAMS").objects.link(cam)
+    elif (local or rot_graus) and (cam.animation_data and cam.animation_data.action
+                                   or nome + "_LIMPA" in bpy.data.objects):
+        raise RuntimeError(f"{nome} ja existe e esta animada: editar os keyframes "
+                           "no lugar (com tremor, na _LIMPA), nao recriar.")
+    cam.data.sensor_fit = "HORIZONTAL"
+    if lente_mm:
+        cam.data.lens = lente_mm
+    if sensor:
+        cam.data.sensor_width = sensor
+    if local:
+        cam.location = local
+    if rot_graus:
+        cam.rotation_mode = "XYZ"
+        cam.rotation_euler = tuple(math.radians(a) for a in rot_graus)
+    bpy.context.view_layer.update()
     return cam
 
 
@@ -99,8 +120,3 @@ def ritmo_camera(shot, tipo="suave"):
     if not n:
         raise RuntimeError("a camera nao tem keyframes: criar o move antes do ritmo")
     return n
-
-
-def ativar_camera(cam):
-    bpy.context.scene.camera = cam
-    return cam.name

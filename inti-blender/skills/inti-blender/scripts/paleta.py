@@ -4,8 +4,7 @@
 # (passes.py trava o render; verificar.py PROVA, frame a frame).
 # Cada objeto carrega tambem a sua EVIDENCIA: medido, estimado ou chutado.
 #
-# Uso via MCP (execute_code): colar este modulo uma vez por sessao; as funcoes
-# ficam disponiveis para blocar.py.
+# Carregado por carregar.py junto com blocar.py.
 
 import bpy
 
@@ -58,7 +57,8 @@ def _hexes_em_uso():
 def proximo_hex(categoria):
     """Proximo HEX livre na faixa da categoria. Erro se a faixa esgotar —
     esgotamento e sinal de que a cena precisa de menos IDs, nao de mais cores
-    (fundir props em grupos, rebaixar para 'neutro')."""
+    (fundir props em grupos, rebaixar para 'neutro'). Neutro nao entra na
+    legenda, entao repete a vontade."""
     if categoria not in PALETA:
         raise ValueError(
             f"Categoria '{categoria}' nao existe. Use: {', '.join(PALETA)}"
@@ -67,9 +67,12 @@ def proximo_hex(categoria):
     for hx in PALETA[categoria]:
         if hx not in usados:
             return hx
+    if categoria == "neutro":
+        return PALETA["neutro"][sum(o.get("categoria") == "neutro" for o in bpy.data.objects) % 3]
     raise RuntimeError(
         f"Faixa '{categoria}' esgotada ({len(PALETA[categoria])} IDs). "
-        "Funda objetos ou rebaixe secundarios para 'neutro'."
+        "Fundir objetos num volume so, ou passar os secundarios para 'neutro', "
+        "que repete sem limite. Cena sem PASS_ID: categoria=None, sem cor."
     )
 
 
@@ -121,7 +124,7 @@ def registrar(obj, categoria, ref_slot=None, hex_fixo=None,
     """
     _validar_evidencia(evidencia_nivel, fonte)
     hx = hex_fixo or proximo_hex(categoria)
-    if hex_fixo and hex_fixo in _hexes_em_uso():
+    if hex_fixo and categoria != "neutro" and hex_fixo in _hexes_em_uso():
         existente = next(
             (o.name for o in bpy.data.objects
              if o.get("hex") == hex_fixo and o is not obj), None
@@ -151,16 +154,16 @@ def legenda():
 
 def tabela_evidencia():
     """Linhas (nome, categoria, hex, dimensoes_m, evidencia, fonte, tol_m) de
-    tudo que tem contrato e nao e neutro. Objeto antigo sem registro conta
+    tudo que tem contrato ou evidencia e nao e neutro. Objeto antigo sem registro conta
     como 'estimado'."""
     ordem = {cat: i for i, cat in enumerate(PALETA)}
     linhas = []
     for obj in bpy.data.objects:
-        if "hex" not in obj.keys() or obj.get("categoria") == "neutro":
+        if not {"hex", "evidencia"} & set(obj.keys()) or obj.get("categoria") == "neutro":
             continue
         d = obj.dimensions
         linhas.append((
-            obj.name, obj["categoria"], obj["hex"],
+            obj.name, obj.get("categoria", "-"), obj.get("hex", "-"),
             (round(d.x, 2), round(d.y, 2), round(d.z, 2)),
             obj.get("evidencia", "estimado"),
             obj.get("fonte", "") or "(sem registro)",

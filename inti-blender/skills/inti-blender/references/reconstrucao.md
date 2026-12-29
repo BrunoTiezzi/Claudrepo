@@ -3,9 +3,8 @@
 Para quando existe uma imagem aprovada (o wide) e o blocking tem de concordar com ela.
 A câmera sai da própria imagem; nenhum número é acertado no olho.
 
-Scripts: `scripts/ref_grade.py` (ler pixels; roda num Python comum com Pillow, não no
-Blender) e `scripts/camera_de_ref.py` (matemática só com numpy — roda colado na sessão
-do Blender ou fora dele).
+Scripts: `ref_grade.py` (ler pixels) e `camera_de_ref.py` (a matemática). Os dois rodam **dentro do
+Blender**, sem instalar nada: `carregar('referencia')`.
 
 ## O que dá para medir de uma imagem só
 
@@ -23,13 +22,13 @@ Sem régua não há escala: as proporções saem certas e os metros não. Dizer 
 **1. Grade.** Coordenadas sempre em pixels da imagem original, `u` para a direita, `v`
 para baixo.
 
-```bash
-python3 scripts/ref_grade.py grade wide.png wide_grade.jpg
+```python
+grade('/abs/wide.png', '/abs/wide_grade.jpg')
+zoom('/abs/wide.png', '/abs/canto.jpg', 1180, 470, 240, 135)
 ```
 
-```bash
-python3 scripts/ref_grade.py zoom wide.png canto.jpg 1180 470 240 135
-```
+Abrir a imagem gerada para ler. Num Python que tenha numpy e Pillow, também por terminal:
+`python3 ref_grade.py grade wide.png wide_grade.jpg`.
 
 `grade` para achar a região, `zoom` (x, y, largura, altura do recorte) para ler o pixel.
 Ler toda ponta de linha num zoom — a olho na imagem inteira o erro passa de 10 px.

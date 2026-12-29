@@ -282,13 +282,6 @@ def ponto_no_chao(sol, u, v):
     return (round(float(g[0]), 3), round(float(g[1]), 3))
 
 
-def distancia_no_chao(sol, p1, p2):
-    """Metros entre dois pixels que estao no chao."""
-    a = _chao_unitario(sol, *p1)
-    b = _chao_unitario(sol, *p2)
-    return round(float(np.linalg.norm(a - b)) * _h(sol), 3)
-
-
 def altura_de(sol, pe, topo):
     """Altura (m) de algo em pe no chao: pixel do pe e pixel do topo, na
     mesma vertical. Devolve (altura, desvio): o desvio e quanto o topo passa

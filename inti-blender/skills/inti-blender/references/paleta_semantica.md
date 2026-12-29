@@ -36,15 +36,20 @@ renderiza `#FFD500`). Nunca gravar `object.color` na mão — sempre pelo helper
    croma verdadeiros — feira, estádio — e essa colisão seria cara.)
 
 4. **Neutro não entra na legenda.** Chão, teto e fundo têm cor para não
-   vazarem como buraco preto no ID pass, mas não consomem linha de prompt.
+   vazarem como buraco preto no ID pass, mas não consomem linha de prompt. Por
+   isso é a única faixa que repete: quantos neutros a cena precisar.
 
 5. **Faixa esgotada = cena superlotada.** Se acabaram os azuis, o blocking tem
    props demais com ID. Fundir grupos (a mesa E as cadeiras viram um volume) ou
-   rebaixar para `neutro`. Mais de ~8 IDs num frame dilui a atenção do modelo.
+   rebaixar para `neutro`. Parede de fundo, teto e móvel de canto quase sempre são
+   neutros. Mais de ~8 IDs num frame dilui a atenção do modelo.
 
 6. **Personagem sem sheet ainda é personagem.** Figurante sem `@img` recebe
    ID normal da faixa vermelha — a cor delimita o volume dele no espaço mesmo
    sem referência de identidade.
+
+7. **Sem PASS_ID, sem cor.** Cenário e imagem final usam `categoria=None`: o
+   objeto nasce em metros e com evidência, e não gasta a paleta.
 
 ## Como o contrato aparece no prompt
 

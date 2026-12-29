@@ -99,8 +99,9 @@ Mais três regras de superfície:
 Medir primeiro. Se houver foto da mesma cena e câmera resolvida (`conferir_ref` aprovado), medir
 contra ela, com `scripts/comparar_foto.py`:
 
-```bash
-python3 comparar_foto.py foto.png render.png "encosto=1360,850,1540,955" "cortina=1235,220,1375,560" --folha lado_a_lado.png
+```python
+R = comparar_foto('/abs/foto.png', '/abs/render.png', {'encosto': (1360, 850, 1540, 955), 'cortina': (1235, 220, 1375, 560)}, '/abs/lado_a_lado.png')
+print(tabela(R))
 ```
 
 Para cada região sai o contraste do render em relação à foto, do detalhe fino ao grosso, e a

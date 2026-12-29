@@ -49,11 +49,11 @@ def _gravar(a, caminho):
     a = np.clip(a, 0, 1); caminho = os.path.abspath(caminho)
     try:
         from PIL import Image
-        Image.fromarray((a * 255 + .5).astype(np.uint8)).save(caminho)
+        Image.fromarray((a * 255 + .5).astype(np.uint8)).save(caminho, quality=92)
     except ImportError:
         import bpy
         h, w = a.shape[:2]; im = bpy.data.images.new("folha", w, h); im.colorspace_settings.name = "Non-Color"
-        b = np.ones((h, w, 4), np.float32); b[..., :3] = a[::-1]; im.pixels.foreach_set(b.ravel()); im.filepath_raw = caminho; im.file_format = "PNG"; im.save(); bpy.data.images.remove(im)
+        b = np.ones((h, w, 4), np.float32); b[..., :3] = a[::-1]; im.pixels.foreach_set(b.ravel()); im.filepath_raw = caminho; im.file_format = "JPEG" if caminho.lower().endswith((".jpg", ".jpeg")) else "PNG"; im.save(); bpy.data.images.remove(im)
 
 
 def _caber(a, w, h):

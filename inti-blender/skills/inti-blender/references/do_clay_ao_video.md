@@ -17,7 +17,7 @@ só, sem gente em cena: tratar os números como partida, não como garantia.
 3. **Contraste do hero.** Ver que cor da referência cai **atrás** dele. Tampa cobre contra madeira
    some; contra azulejo verde, lê. Resolver na altura da câmera, não no prompt.
 4. **Duração que o modelo aceita.** Seedance 2.6: 4 a 30 s, em segundos inteiros. Blocar já com ela
-   (4 s = 96 frames a 24 fps). Limite muda: conferir no catálogo do modelo.
+   (4 s = 96 frames a 24 fps: `setup_cena(segundos=4)`). Limite muda: conferir no catálogo do modelo.
 5. **Gate, passes, manifesto.** O fluxo normal da área 1.
 6. **Still primeiro.** CLAY do frame 1 + referências viram foto. É barato, fecha o look no
    enquadramento certo e é onde se corrige material. Aprovar antes do vídeo.
@@ -72,8 +72,8 @@ está lá. Copiar essa palavra para o prompt.
 
 Contorno do blocking por cima do resultado, em vez de olhar um e depois o outro:
 
-```bash
-python3 scripts/comparar_foto.py still.png SHOT_S01_ID_f0001.png --contorno conferir.png
+```python
+contorno_na_foto('/abs/still.png', '/abs/SHOT_S01_ID_f0001.png', '/abs/conferir.png')   # carregar('referencia')
 ```
 
 No vídeo, tirar início, dois do meio e fim com o ffmpeg e comparar cada um com o PNG do ID do

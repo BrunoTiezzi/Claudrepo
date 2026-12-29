@@ -16,11 +16,13 @@ from mathutils import Vector
 
 
 def _hero(cena_objs):
-    """Objeto hero = primeiro da faixa verde; fallback: primeiro personagem."""
+    """O principal e a PRIMEIRA cor da faixa verde (#00FF00), nao o primeiro
+    nome em ordem alfabetica; sem hero, a primeira personagem."""
     for cat in ("hero", "personagem"):
-        for obj in cena_objs:
-            if obj.get("categoria") == cat:
-                return obj
+        L = [o for o in cena_objs if o.get("categoria") == cat]
+        if L:
+            faixa = PALETA[cat]  # noqa: F821
+            return min(L, key=lambda o: faixa.index(o["hex"]) if o["hex"] in faixa else 99)
     return None
 
 

@@ -37,17 +37,24 @@ Sempre relativo ao sujeito: câmera a 1.4 m sobre personagem em pé (olho a
 | 50–65 | tight normal / short tele, compressão começando |
 | 75–135 | telephoto, compressão de planos, fundo colado no sujeito |
 
-Em full frame, somar ~1.5x ao número antes de classificar.
+Em full frame, **dividir** por 1,45 antes de classificar: 50 mm em full frame vê o que 35 mm vê em
+Super 35.
 
 ## Distância ao hero (`distancia_hero_m`) × lente = enquadramento
 
-A dupla distância+lente define o shot size. Regra rápida (sujeito humano,
-Super 35):
+A dupla distância+lente define o shot size. Conta exata, 16:9 em Super 35:
+**altura que cabe no quadro = 14 × distância ÷ lente** (em full frame, 20,25 no lugar de 14; em outro
+formato, largura do sensor ÷ proporção do quadro).
 
-- close-up ≈ altura do rosto preenche o quadro: 85mm a ~1.2 m, 35mm a ~0.5 m
-- medium shot (cintura pra cima): 35mm a ~1.5 m, 50mm a ~2.2 m
-- full shot (corpo inteiro): 35mm a ~3 m
-- wide (corpo + ambiente): 24–35mm a 4 m+
+| Plano | Cabe no quadro | 24 mm | 35 mm | 50 mm | 85 mm |
+|---|---|---|---|---|---|
+| close-up (rosto e ombro) | 0,45 m | 0,8 m | 1,1 m | 1,6 m | 2,7 m |
+| medium (cintura para cima) | 0,95 m | 1,6 m | 2,4 m | 3,4 m | 5,8 m |
+| full (corpo inteiro, 1,75 m com folga) | 1,9 m | 3,3 m | 4,8 m | 6,8 m | 11,5 m |
+| wide (corpo e ambiente) | 3 m ou mais | 5,1 m | 7,5 m | 10,7 m | 18 m |
+
+Sentado, o corpo inteiro tem ~1,35 m: usar a conta. Se o CLAY cortar cabeça ou pé, vale o CLAY: o
+plano no prompt é o que a câmera mostra.
 
 O manifesto dá os dois números; classificar o shot size no prompt e MANTER os
 números como especificação ("medium shot, 35mm, camera 3.2m from subject") —
@@ -64,9 +71,8 @@ só = nomear por ele; dois ou mais = nomear o dominante e citar o outro
 Descrever sempre: tipo + amplitude + duração. "slow dolly-in, 0.8m over 4
 seconds". Velocidade = deslocamento/duração; abaixo de 0.3 m/s chamar de slow,
 acima de 1.5 m/s de fast. O PASS_CLAY e o PASS_ID animados JÁ SÃO a
-especificação do move — o texto só nomeia a intenção; a curva vem do vídeo. Repetir
-no prompt o `ritmo` que o manifesto dá: "constante" = constant speed; "arranca e para
-suave" = eases in and out; se o prompt disser outra coisa, o modelo segue o CLAY.
+especificação do move — o texto só nomeia a intenção; a curva vem do vídeo. O `ritmo`
+do manifesto em inglês: "constante" = constant speed; "arranca e para suave" = eases in and out.
 
 ## Ordem canônica no prompt
 

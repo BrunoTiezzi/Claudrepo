@@ -38,7 +38,8 @@ from mathutils import Matrix, Vector
 
 
 def marcar_arestas(obj, cheio_graus=30.0, largura_max=.015):
-    """Curvatura da propria malha. Precisa de chanfro."""
+    """Curvatura da propria malha. Precisa de chanfro NA malha: o de
+    modificador nao conta. Devolve quantas faces receberam marca; 0 = avisa."""
     me = obj.data; bm = bmesh.new(); bm.from_mesh(me); bm.normal_update()
     q = np.zeros(len(bm.verts), np.float32); c = q.copy()
     for e in bm.edges:
@@ -54,6 +55,10 @@ def marcar_arestas(obj, cheio_graus=30.0, largura_max=.015):
         a = me.attributes.get(nome)
         if a: me.attributes.remove(a)
         at = me.attributes.new(nome, "FLOAT", "CORNER"); at.data.foreach_set("value", (np.clip(d / math.radians(cheio_graus), 0, 1)[li] * ok).astype(np.float32))
+    if not any(faixa):
+        print(f"AVISO: '{obj.name}' sem chanfro na malha: desgaste e sujeira nao vao aparecer. "
+              + ("O chanfro esta num modificador: aplicar antes." if any(m.type == "BEVEL" for m in obj.modifiers) else "Chanfrar 1,5 a 2 mm."))
+    return int(sum(faixa))
 
 
 class _NosUso:
@@ -209,7 +214,8 @@ def conferir_realismo(objs):
     for o in objs:
         if o.type != "MESH": continue
         bm = bmesh.new(); bm.from_mesh(o.data); viva = sum(e.calc_length() for e in bm.edges if len(e.link_faces) == 2 and abs(e.calc_face_angle(0)) > math.radians(70)); bm.free()
-        if viva > .05: p.append(f"{o.name}: {viva:.1f} m de aresta viva (chanfrar 0,5 a 3 mm)")
+        if viva > .05 and any(m.type == "BEVEL" for m in o.modifiers): p.append(f"{o.name}: chanfro so no modificador (aplicar antes de marcar_arestas, ou o uso nao aparece)")
+        elif viva > .05: p.append(f"{o.name}: {viva:.1f} m de aresta viva (chanfrar 0,5 a 3 mm)")
         if abs(math.degrees(o.rotation_euler[2]) % 90) < 1e-3: p.append(f"{o.name}: alinhado com a parede ao milimetro")
         for s in o.material_slots:
             m = s.material
