@@ -91,7 +91,8 @@ Conferir o nome do arquivo em três quadros.
 Copo tem de ser redondo e ficar parado. O fio não quebra em gotas nem abre ao bater. Vapor não desvia
 do fio nem da mão. Se o nível sobe muito rápido (encher em menos de 2 s), a superfície calma denuncia:
 simular. A forma foi conferida por conta (volume, queda, foco) e a aparência em stills de café, chá e
-leite; nenhum vídeo inteiro foi renderizado com isto ainda.
+leite. Um vídeo inteiro foi renderizado (espresso, 4 s, 1280×720, 16 amostras com denoise): fio, bolhas e
+espuma estáveis entre quadros, ~1 min por quadro em 4 núcleos sem placa de vídeo.
 
 A receita da bolha em três peças, da espuma e do vapor veio do estudo de `espresso-pour-sim` (MIT,
 github.com/jackspiluttini/espresso-pour-sim), que simula o líquido de verdade na placa de vídeo e
