@@ -36,6 +36,10 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | `Couldn't open libEGL.so.1` ao renderizar em `blender -b` no Linux | Máquina sem bibliotecas de OpenGL; o Workbench precisa de GL mesmo em background | Instalar `libegl1` e o Mesa, ou renderizar na sessão com interface |
 | `O render terminou mas ... nao existe` `*` | Diretório de saída sem permissão, ou caminho relativo resolvido em outro lugar | Passar caminho absoluto em `dir_saida` |
 | Render do CLAY lento demais em máquina sem placa de vídeo | O Workbench usa todos os núcleos no processador | Um passe por vez; dividir em partes paralelas não acelera |
+| Copo de vidro sai preto, como se fosse maciço | Quina alisada pelo sombreamento suave | `torno` de `liquidos.py`, ou marcar a aresta como viva |
+| Só a base do copo sai preta | Vidro no mesmo plano da mesa | Subir o copo 0,2 mm |
+| Objeto pequeno some quando a câmera chega perto | O corte de perto do Blender é 10 cm | `camera_macro`, ou `clip_start` em 0,002 |
+| Desfoque nenhum, ou demais, em objeto pequeno | Cena ampliada: o f-stop deixou de ser o real | Trabalhar em metros; ampliada 100 vezes, dividir o f-stop por 100 |
 | Timeout do socket no MCP durante o render `*` | Animação longa numa chamada só | `render_shot_pass` por passe, em chamadas separadas |
 
 ## Blocar

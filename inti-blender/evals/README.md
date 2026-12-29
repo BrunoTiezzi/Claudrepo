@@ -1,6 +1,6 @@
 # Evals da inti-blender
 
-Cobrem a área de blocking; as áreas novas têm teste de código em `testes/teste_areas.py`,
+Cobrem a área de blocking; as áreas novas têm teste de código em `testes/teste_areas.py` e `testes/teste_liquidos.py`,
 mas ainda não têm eval.
 
 Casos que medem se a skill muda o comportamento do agente. Rodam com

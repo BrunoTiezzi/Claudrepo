@@ -1,6 +1,6 @@
 ---
 name: inti-blender
-description: "Blender para cinema e publicidade. Uso principal: blocking 3D como conditioning para vídeo IA - cena métrica, câmera Super 35, volumes com cor ID (HEX), passes CLAY e ID e manifesto de prompt amarrado aos sheets @img. Também: imagem ou vídeo final em Cycles/EEVEE, cenário para virtual production e Unreal, animação e mocap. Use SEMPRE que o trabalho envolver Blender, blocking, previz, layout de cena ou move de câmera para Seedance/Kling, e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"inti-blocking\", \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"os seis ângulos\", \"reconstruir o wide\", \"cenário realista\", \"parecer foto\", \"render final\", \"câmera na mão\", \"mudar a luz\", \"virtual production\", \"Unreal\", \"USD\", \"lugar real\", \"foto em 3D\", \"rig\", \"mocap\", \"pé patinando\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
+description: "Blender para cinema e publicidade. Uso principal: blocking 3D como conditioning para vídeo IA - cena métrica, câmera Super 35, volumes com cor ID (HEX), passes CLAY e ID e manifesto de prompt amarrado aos sheets @img. Também: imagem ou vídeo final em Cycles/EEVEE, cenário para virtual production e Unreal, animação e mocap. Use SEMPRE que o trabalho envolver Blender, blocking, previz, layout de cena ou move de câmera para Seedance/Kling, e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"inti-blocking\", \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"os seis ângulos\", \"reconstruir o wide\", \"cenário realista\", \"parecer foto\", \"render final\", \"câmera na mão\", \"mudar a luz\", \"café servindo\", \"líquido\", \"virtual production\", \"Unreal\", \"USD\", \"lugar real\", \"foto em 3D\", \"rig\", \"mocap\", \"pé patinando\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
 ---
 
 # INTI Blender — do blocking à cena final
@@ -11,7 +11,7 @@ continua sendo o uso principal. Escolher a área antes de começar:
 | Área | Quando | Ler | Scripts |
 |---|---|---|---|
 | **1. Blocking para vídeo** | geometria e câmera que vão para Seedance, Kling e afins | este arquivo | `setup_cena` … `snapshot`, `camera_de_ref` |
-| **2. Cena final no Blender** | still ou vídeo que sai pronto daqui | `references/cena_final.md` | `camera_viva`, `antes_do_render`, `luz`, `realismo` |
+| **2. Cena final no Blender** | still ou vídeo que sai pronto daqui; bebida em close | `references/cena_final.md`, `references/liquidos.md` | `camera_viva`, `antes_do_render`, `luz`, `realismo`, `liquidos` |
 | **3. Virtual production** | cenário para tela, Unreal, lugar que existe, foto com relevo | `references/virtual_production.md` | `lugar_real`, `foto_em_3d`, `usd_cenario` |
 | **4. Animação e personagem** | rig, mocap, movimento, ritmo | `references/animacao.md` | `mocap`, `camera_viva` |
 
@@ -294,6 +294,8 @@ veio. Mapa: creditar o OpenStreetMap. Tremor de câmera daqui: CC0, sem crédito
   luz, conferência e limites.
 - `references/cena_final.md` — render, tremor, enquadramento, luz depois do render, material, e
   recriar uma foto com forma e textura precisas.
+- `references/liquidos.md` — servir café, leite ou chá em close: fio, nível, espuma, bolha,
+  vapor, câmera de perto, e quando é preciso simular.
 - `references/virtual_production.md` — lugar real, foto com relevo, USD e Unreal, versões.
 - `references/animacao.md` — rig, peso, mocap, pé travado, ritmo e som.
 - `references/falhas_comuns.md` — sintoma, causa e o que fazer: ID pass, render,

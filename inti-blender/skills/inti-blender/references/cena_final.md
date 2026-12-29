@@ -105,7 +105,7 @@ Medir: `references/reconstrucao.md`. Comparar depois: `comparar_foto.py`.
 | produto, objeto rígido, embalagem | rosto em close, pele, cabelo |
 | interior, arquitetura, cenário | gente atuando e falando |
 | move de câmera exato, texto e marca legíveis | multidão, animal |
-| várias versões da mesma cena | líquido e tecido complexos com prazo curto |
+| várias versões da mesma cena | respingo e tecido complexos com prazo curto (servir num copo: `references/liquidos.md`) |
 
 Dizer isto à pessoa no começo, não depois do render.
 
