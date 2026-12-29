@@ -85,7 +85,8 @@ def antes_do_render(cam=None, frames=None, grade=(96, 54), min_pct=.15):
         if o.hide_render:
             E.append(("aviso", o.name, "aparece no viewport e some no render"))
             continue
-        if abs(o.matrix_world.determinant()) < 1e-12:
+        eixos = [c.length for c in o.matrix_world.to_3x3().col]   # relativo: objeto de 1 mm, ou encolhido por igual para sumir, nao e defeito
+        if min(eixos) <= 1e-6 * max(eixos):
             E.append(("erro", o.name, "escala zero em algum eixo"))
             continue
         if o.type == "MESH":

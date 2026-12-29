@@ -159,7 +159,13 @@ assert abs(com - sem).mean() > 1e-3 and com[120:].mean() > sem[120:].mean(), "va
 scn.frame_set(100)
 drv = [d for mt in bpy.data.materials for d in (mt.node_tree.animation_data.drivers if mt.node_tree and mt.node_tree.animation_data else ())]
 assert drv and all(d.driver.is_simple_expression and d.driver.is_valid for d in drv), "driver pede Auto Run"
-E_ = [e for e in g["antes_do_render"]() if e[0] == "erro"]
-assert not E_, E_
+for f in (1, 100):                                          # no 1 quase toda bolha ainda esta encolhida
+    scn.frame_set(f)
+    E_ = [e for e in g["antes_do_render"]() if e[0] == "erro"]
+    assert not E_, E_
+B[0].scale.x = 0
+B[0].animation_data_clear()
+bpy.context.view_layer.update()
+assert any(e[1] == B[0].name and "escala zero" in e[2] for e in g["antes_do_render"]()), "escala zero de verdade passou"
 print("render: creme com cor, vapor aparece, animacao de material sem Auto Run")
 print("TUDO OK", bpy.app.version_string)
