@@ -162,6 +162,8 @@ def tabela_evidencia():
         if not {"hex", "evidencia"} & set(obj.keys()) or obj.get("categoria") == "neutro":
             continue
         d = obj.dimensions
+        if "dim_m" in obj.keys():       # item de biblioteca: o Empty responde pelas pecas
+            d = obj.matrix_world.to_scale() * type(d)(obj["dim_m"])
         linhas.append((
             obj.name, obj.get("categoria", "-"), obj.get("hex", "-"),
             (round(d.x, 2), round(d.y, 2), round(d.z, 2)),

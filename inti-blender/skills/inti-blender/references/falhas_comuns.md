@@ -89,3 +89,6 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | Contorno esticado como borracha na foto em 3D | Malha ligando frente e fundo | `corte` menor em `malha_de_profundidade` |
 | `profundidade_relativa` com erro alto | Pontos quase à mesma distância, ou lidos na borda | 3 ou mais pontos espalhados, no miolo das superfícies |
 | Pé travado e joelho estala | Alvo longe demais (`falta_mm` alto) | Baixar o quadril; `mistura` maior |
+| `Blender esta com o acesso a internet desligado` na biblioteca | Busca ou download chamados pelo MCP | Rodar no terminal: `python3 biblioteca.py procurar ...` |
+| `este Python nao tem certificados` | Python do Mac sem a lista de certificados | Usar o Python de dentro do Blender: `Blender.app/Contents/Resources/<versão>/python/bin` |
+| A biblioteca não acha nada | Termo em português, ou o acervo não tem | Inglês e sinônimos; tabela do que tem em `biblioteca.md` |

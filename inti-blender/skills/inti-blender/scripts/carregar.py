@@ -12,7 +12,7 @@ import os
 
 _BASE = ("setup_cena", "paleta", "blocar", "passes", "verificar", "exportar_prompt", "snapshot")
 _MAO = ("tremor_dados", "camera_viva")
-_FINAL = _BASE + _MAO + ("antes_do_render", "luz", "realismo", "comparar_foto")
+_FINAL = _BASE + _MAO + ("antes_do_render", "luz", "realismo", "comparar_foto", "biblioteca")
 AREAS = {
     "blocking": _BASE + _MAO,
     "referencia": _BASE + ("camera_de_ref", "comparar_foto", "ref_grade"),

@@ -1,6 +1,6 @@
 ---
 name: inti-blender
-description: "Blender para cinema e publicidade. Uso principal: blocking 3D como conditioning para vídeo IA - cena métrica, câmera Super 35, volumes com cor ID (HEX), passes CLAY e ID e manifesto de prompt amarrado aos sheets @img. Também: imagem ou vídeo final em Cycles/EEVEE, cenário para virtual production e Unreal, animação e mocap. Use SEMPRE que o trabalho envolver Blender, blocking, previz, layout de cena ou move de câmera para Seedance/Kling, e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"inti-blocking\", \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"os seis ângulos\", \"reconstruir o wide\", \"cenário realista\", \"parecer foto\", \"render final\", \"câmera na mão\", \"mudar a luz\", \"café servindo\", \"líquido\", \"virtual production\", \"Unreal\", \"USD\", \"lugar real\", \"foto em 3D\", \"rig\", \"mocap\", \"pé patinando\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
+description: "Blender para cinema e publicidade. Uso principal: blocking 3D como conditioning para vídeo IA - cena métrica, câmera Super 35, volumes com cor ID (HEX), passes CLAY e ID e manifesto de prompt amarrado aos sheets @img. Também: imagem ou vídeo final em Cycles/EEVEE, cenário para virtual production e Unreal, animação e mocap. Use SEMPRE que o trabalho envolver Blender, blocking, previz, layout de cena ou move de câmera para Seedance/Kling, e quando a inti-producao precisar de geometria mensurável. Gatilhos - \"inti-blocking\", \"blocking\", \"blocar\", \"Blender\", \"previz\", \"layout da cena\", \"câmera 3D\", \"clay\", \"ID pass\", \"cor do objeto\", \"os seis ângulos\", \"reconstruir o wide\", \"cenário realista\", \"parecer foto\", \"render final\", \"câmera na mão\", \"mudar a luz\", \"café servindo\", \"líquido\", \"virtual production\", \"Unreal\", \"USD\", \"lugar real\", \"foto em 3D\", \"objeto pronto\", \"rig\", \"mocap\", \"pé patinando\". Só fotografia sem geometria: tiezzi-sauce. Pipeline multi-cena: inti-producao rege e chama esta para o espaço."
 ---
 
 # INTI Blender — do blocking à cena final
@@ -11,8 +11,8 @@ continua sendo o uso principal. Escolher a área antes de começar:
 | Área | Quando | Ler | Scripts |
 |---|---|---|---|
 | **1. Blocking para vídeo** | geometria e câmera que vão para Seedance, Kling e afins | este arquivo; `references/linguagem_camera.md` (números viram prompt), `references/reconstrucao.md` (partir de uma imagem), `references/do_clay_ao_video.md` | `setup_cena` … `snapshot`, `camera_de_ref` |
-| **2. Cena final no Blender** | still ou vídeo que sai pronto daqui; bebida em close | `references/cena_final.md`, `references/realismo.md`, `references/liquidos.md` | `camera_viva`, `antes_do_render`, `luz`, `realismo`, `liquidos` |
-| **3. Virtual production** | cenário para tela, Unreal, lugar que existe, foto com relevo | `references/virtual_production.md` | `lugar_real`, `foto_em_3d`, `usd_cenario` |
+| **2. Cena final no Blender** | still ou vídeo que sai pronto daqui; bebida em close | `references/cena_final.md`, `references/realismo.md`, `references/liquidos.md`, `references/biblioteca.md` | `camera_viva`, `antes_do_render`, `luz`, `realismo`, `liquidos`, `biblioteca` |
+| **3. Virtual production** | cenário para tela, Unreal, lugar que existe, foto com relevo | `references/virtual_production.md`, `references/biblioteca.md` | `lugar_real`, `foto_em_3d`, `usd_cenario`, `biblioteca` |
 | **4. Animação e personagem** | rig, mocap, movimento, ritmo | `references/animacao.md` | `mocap`, `camera_viva` |
 
 Pedido ambíguo ("faz essa cena no Blender"): perguntar uma coisa só, *o que sai do Blender vai
@@ -234,6 +234,13 @@ para CLAY e ID**, onde detalhe é ruído. Ler `references/realismo.md` antes.
 
 # Para todas as áreas
 
+## Objeto pronto antes de modelar — `scripts/biblioteca.py`
+
+Em todo projeto de imagem final ou cenário, com o layout aprovado: listar os objetos de figuração e
+**procurar na biblioteca da NVIDIA** antes de modelar. Mostrar miniatura, medida e MB, e **baixar só o que a
+pessoa escolher**. Entra como `estimado`, com crédito obrigatório (`creditos()`). Produto e marca se modelam
+da referência. No blocking, só para consultar proporção. Ler `references/biblioteca.md` antes.
+
 ## As edições de quem é dono da cena vêm primeiro — `scripts/snapshot.py`
 
 Entre uma sessão e outra a pessoa mexe no Blender: sobe a câmera, empurra um bloco,
@@ -275,7 +282,7 @@ troca a lente. Rodar os scripts de novo por cima apaga isso sem aviso.
 
 Antes de pôr em trabalho de cliente, conferir a licença do **modelo e dos pesos**, não só do
 código: há projeto aberto com pesos não comerciais. Trilha, textura e personagem: guardar de onde
-veio. Mapa: creditar o OpenStreetMap. Tremor de câmera daqui: CC0, sem crédito obrigatório.
+veio. Objeto da NVIDIA (CC BY 4.0): creditar. Mapa: creditar o OpenStreetMap. Tremor de câmera daqui: CC0, sem crédito obrigatório.
 
 Scripts testados no Blender 4.4, 4.5 e 5.3. Ainda não provados: dentro do Unreal, com modelo de
 profundidade real e com mocap real. Dizer isso quando um trabalho depender deles.
