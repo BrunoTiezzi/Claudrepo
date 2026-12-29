@@ -15,6 +15,11 @@
 # - A oitava mais fina so conta quando SOBRA muito (trama serrilhando). Quando
 #   falta, nao diz nada: foto comprimida ou mole perde justamente ela.
 #
+# Antes do detalhe, a forma: contorno do blocking desenhado sobre a foto, o still
+# ou um quadro do video. Usar o PNG do PASS_ID, que tem borda exata.
+#
+#   python3 comparar_foto.py foto.png SHOT_S01_ID_f0001.png --contorno conferir.png
+#
 # Python comum com numpy + Pillow, ou o python do Blender (sem Pillow).
 # Testado no Blender 4.4, 4.5 e 5.3.
 
@@ -105,6 +110,21 @@ def comparar_foto(foto, render, regioes, folha=None, limite=LIMITE_DB):
     return R
 
 
+def contorno_na_foto(foto, render, saida, cor=(0, 1, 1), limiar=.06):
+    """Desenha as bordas do render por cima da foto. Mostra o que esta fora do
+    lugar; nao da nota (para nota em pixels: conferir_ref). Devolve a fracao do
+    quadro que virou contorno: perto de 0 = render errado; acima de .2 = limiar
+    baixo demais ou render com textura."""
+    A = _ler(foto).copy(); H, W = A.shape[:2]; B = _ler(render)
+    if abs(B.shape[1] / B.shape[0] - W / H) > .01: raise ValueError("foto e render com proporcoes diferentes: nao e a mesma camera")
+    y = np.minimum(((np.arange(H) + .5) * B.shape[0] / H).astype(int), B.shape[0] - 1); x = np.minimum(((np.arange(W) + .5) * B.shape[1] / W).astype(int), B.shape[1] - 1)
+    B = B[y][:, x]; m = np.zeros((H, W), bool)            # vizinho mais proximo: nao mistura cor
+    m[:, 1:] |= np.abs(np.diff(B, axis=1)).max(2) > limiar; m[1:] |= np.abs(np.diff(B, axis=0)).max(2) > limiar
+    fr = float(m.mean())
+    for _ in range(W // 1500): m[:, :-1] |= m[:, 1:]; m[:-1] |= m[1:]
+    A[m] = cor; _gravar(A, saida); return round(fr, 4)
+
+
 def tabela(R):
     o = [f"{'regiao':18s} {'dB por oitava, fino -> grosso':34s} {'contraste':>9s}  cor (render-foto)"]
     for n, r in R.items(): o.append(f"{n:18s} {' '.join(f'{v:+6.1f}' for v in r['db']):34s} {r['contraste']:8.2f}x  {r['cor']}  {r['diz']}")
@@ -114,5 +134,6 @@ def tabela(R):
 if __name__ == "__main__" and "bpy" not in sys.modules:
     a = sys.argv[1:]; folha = None
     if "--folha" in a: i = a.index("--folha"); folha = a[i + 1]; del a[i:i + 2]
+    if len(a) == 4 and a[2] == "--contorno": print("contorno em", contorno_na_foto(a[0], a[1], a[3]), "do quadro"); sys.exit()
     if len(a) < 3: sys.exit(__doc__ or "uso: comparar_foto.py foto render nome=x0,y0,x1,y1 ... [--folha saida.png]")
     print(tabela(comparar_foto(a[0], a[1], {k: tuple(float(v) for v in c.split(",")) for k, c in (r.split("=") for r in a[2:])}, folha)))

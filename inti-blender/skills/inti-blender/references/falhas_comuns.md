@@ -21,6 +21,9 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | Legenda do prompt cita cor que não aparece no vídeo | Manifesto gerado sem `visiveis=` | `manifesto(shot, cena, visiveis=gate["visiveis"])` |
 | Objeto some no CLAY contra a mesa ou o chão, mas aparece no ID; cilindro com gomos | `passes.py` / `blocar.py` antigos: cinza sobre cinza | Usar os atuais (hero e personagem mais claros, contorno, lado liso). Objeto já criado: `_suavizar_lados(obj)` |
 | Manifesto diz 47 frames num clipe de 48 | `exportar_prompt.py` antigo contava intervalos | Usar o atual |
+| Gate antigo reprova por 2 ou 3 pixels de borda a 1 nível | Arredondamento do Workbench | `verificar.py` atual: aceita 1 nível em até 0,001 % do quadro |
+| O vídeo da IA acelera e freia, e o prompt pedia velocidade constante | O modelo copia a curva do CLAY | `ritmo_camera(shot, 'constante')` e renderizar os passes de novo |
+| O still ou o vídeo não mostra o que a referência tem de melhor | A câmera do blocking não enxerga aquilo | Conta da parede visível em `references/do_clay_ao_video.md`, antes de gerar |
 | Dois renders exatamente iguais depois de uma mudança | A mudança não chegou: script antigo ainda no namespace, ou outro frame/câmera ativo | Colar o script de novo; conferir `scene.camera` e o frame |
 
 ## Render e versão do Blender
@@ -32,6 +35,7 @@ Falhas de reconstrução de câmera têm tabela própria no fim de
 | `AttributeError: 'Action' object has no attribute 'fcurves'` | Blender 5 tirou `action.fcurves`; `exportar_prompt.py` antigo | Usar o atual, que lê o move pela matriz da câmera |
 | `Couldn't open libEGL.so.1` ao renderizar em `blender -b` no Linux | Máquina sem bibliotecas de OpenGL; o Workbench precisa de GL mesmo em background | Instalar `libegl1` e o Mesa, ou renderizar na sessão com interface |
 | `O render terminou mas ... nao existe` `*` | Diretório de saída sem permissão, ou caminho relativo resolvido em outro lugar | Passar caminho absoluto em `dir_saida` |
+| Render do CLAY lento demais em máquina sem placa de vídeo | O Workbench usa todos os núcleos no processador | Um passe por vez; dividir em partes paralelas não acelera |
 | Timeout do socket no MCP durante o render `*` | Animação longa numa chamada só | `render_shot_pass` por passe, em chamadas separadas |
 
 ## Blocar

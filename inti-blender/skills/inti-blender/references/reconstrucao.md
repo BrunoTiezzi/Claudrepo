@@ -111,6 +111,28 @@ centro da base). Marcar pontos que **não** foram usados para posicionar o bloco
 ponto usado para posicionar sempre confere. Passa com todo erro ≤ 1 % da largura.
 Depois o screenshot pela câmera, que já sai sobreposto à imagem.
 
+## Foto frontal (uma fuga só)
+
+Sala vista de frente, parede do fundo paralela à imagem. As linhas `atraves` não fogem e a lente
+sai frouxa. O que ainda dá para tirar, na conta:
+
+1. **Horizonte e ponto de fuga**: cruzamento das quinas laterais do teto e das juntas do piso. Os
+   dois pares têm de cair no mesmo lugar; se não, a foto foi cortada ou entortada.
+2. **Tudo em alturas de câmera.** Num plano à mesma distância, 1 altura de câmera = pixels do
+   horizonte até o chão. Largura e pé-direito da parede do fundo saem como proporção, sem régua.
+3. **Escala** por uma medida do corpo humano, que varia pouco: assento a 0,43–0,45 m, bancada a
+   0,90. Placa de piso e luminária "padrão" enganam: na sala testada, cada uma dava uma escala
+   diferente. Conferir uma régua contra a outra e dizer qual foi usada. É `estimado`.
+4. **Lente e profundidade** pelo mesmo objeto em duas direções: o sofá do fundo dá o comprimento; o
+   sofá lateral, igual, dá quantos pixels esse comprimento ocupa indo para o fundo.
+5. **Provar com caixas, antes de detalhar.** Paredes, teto, móveis em caixas pela câmera calculada,
+   e o contorno por cima da foto (`contorno_na_foto`). Leva um minuto. No teste, a sala encaixou na
+   primeira; os móveis saíram até 16 cm fora e só apareceram ali. Corrigir e repetir.
+
+A câmera costuma ficar **fora** da sala. Fechar o cubo e esconder a parede da frente só da câmera:
+`parede.visible_camera = False`; ela continua na luz e no reflexo do Cycles. Render na proporção da
+foto: em 16:9 a mesma câmera vê além das paredes laterais.
+
 ## Quanto confiar
 
 Teste feito: cena de Blender com câmera conhecida (28 mm, 1,55 m, tilt −7°), pixels

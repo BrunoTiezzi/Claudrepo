@@ -65,6 +65,42 @@ def add_camera_shot(shot, lente_mm=35.0, local=(0, -3.0, 1.5),
     return cam
 
 
+def _curvas_da_camera(o):
+    """F-curves em qualquer Blender (o 5 tirou action.fcurves)."""
+    ad = o.animation_data
+    if not ad or not ad.action:
+        return []
+    if hasattr(ad, "action_slot"):
+        from bpy_extras import anim_utils
+        f = getattr(anim_utils, "action_get_channelbag_for_slot", None)
+        if f:
+            cb = f(ad.action, ad.action_slot)
+            return list(cb.fcurves) if cb else []
+    return list(ad.action.fcurves)
+
+
+def ritmo_camera(shot, tipo="suave"):
+    """'suave' (arranca e para devagar, padrao do Blender) ou 'constante'.
+    O modelo de video copia ESTA curva, mesmo que o prompt peca outra. Numa
+    camera com tremor, chamar antes do tremor()."""
+    if tipo not in ("suave", "constante"):
+        raise ValueError("tipo deve ser 'suave' ou 'constante'")
+    cam = bpy.data.objects.get(f"CAM_S{shot:02d}_LIMPA") or bpy.data.objects.get(f"CAM_S{shot:02d}")
+    if cam is None:
+        raise RuntimeError(f"CAM_S{shot:02d} nao existe.")
+    n = 0
+    for alvo in (cam, cam.data):
+        for fc in _curvas_da_camera(alvo):
+            for k in fc.keyframe_points:
+                k.interpolation = "LINEAR" if tipo == "constante" else "BEZIER"
+                k.handle_left_type = k.handle_right_type = "AUTO_CLAMPED"
+                n += 1
+            fc.update()
+    if not n:
+        raise RuntimeError("a camera nao tem keyframes: criar o move antes do ritmo")
+    return n
+
+
 def ativar_camera(cam):
     bpy.context.scene.camera = cam
     return cam.name

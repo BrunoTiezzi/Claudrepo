@@ -64,7 +64,9 @@ só = nomear por ele; dois ou mais = nomear o dominante e citar o outro
 Descrever sempre: tipo + amplitude + duração. "slow dolly-in, 0.8m over 4
 seconds". Velocidade = deslocamento/duração; abaixo de 0.3 m/s chamar de slow,
 acima de 1.5 m/s de fast. O PASS_CLAY e o PASS_ID animados JÁ SÃO a
-especificação do move — o texto só nomeia a intenção; a curva vem do vídeo.
+especificação do move — o texto só nomeia a intenção; a curva vem do vídeo. Repetir
+no prompt o `ritmo` que o manifesto dá: "constante" = constant speed; "arranca e para
+suave" = eases in and out; se o prompt disser outra coisa, o modelo segue o CLAY.
 
 ## Ordem canônica no prompt
 

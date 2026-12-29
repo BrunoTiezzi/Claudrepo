@@ -156,8 +156,12 @@ conhecida; posição de cada bloco do pixel onde ele toca o chão. Ler
 
 `CAM_S01`, `CAM_S02`... na coleção `CAMS`. Lente em mm, posição e rotação numéricas
 (ou `criar_camera_ref` quando a câmera vem de uma referência).
-Para moves, keyframes simples (posição/rotação) — a curva default do Blender já serve
-de conditioning; refinamento de ease é trabalho da IA de vídeo, não do blocking.
+Para moves, keyframes simples (posição/rotação) e o ritmo escolhido aqui:
+`ritmo_camera(shot, 'suave')` (arranca e para devagar, o padrão) ou `'constante'`. O modelo de
+vídeo copia a curva do blocking mesmo quando o prompt pede outra.
+
+Antes de aprovar a câmera: ela enxerga o que a referência mostra, e o hero contrasta com o que
+está atrás dele? Duração já na que o modelo aceita. Contas em `references/do_clay_ao_video.md`.
 
 Shot na mão: `tremor(shot, 'mao_parada')` do `camera_viva.py`, com tremor gravado de câmera
 real (tipos e intensidades em `references/cena_final.md`). O manifesto separa o move do tremor.
@@ -188,7 +192,7 @@ Varre a cena e cospe, por shot, o bloco pronto para colar:
 ```
 BLOCKING — CENA 04, SHOT 2
 Câmera: 35mm Super 35, altura 1.40m, distância 3.20m ao hero, tilt -4°
-Move: dolly-in 0.8m em 96 frames (24fps)
+Move: 0.8m (frente +0.80) em 96 frames (24fps), ritmo arranca e para suave
 Legenda de cores (ver PASS_ID):
 #00FF00 — carro (sheet @img1)
 #FF0000 — mulher (sheet @img2)
@@ -213,6 +217,13 @@ Os gates da tabela acima, mais o olho: screenshot do viewport por câmera compar
 intenção do storyboard. Em reconstrução, `criar_camera_ref` põe a imagem aprovada como
 fundo da câmera — o screenshot sai sobreposto — e `conferir_ref` dá o erro em pixels.
 Não declarar pronto com gate falhando; se o prazo obrigar, dizer qual falhou e por quê.
+
+### 6b. Do CLAY ao vídeo
+
+O CLAY não diz o que as coisas são. Pedir foto do produto e do lugar, gerar **primeiro um still**
+do frame 1, aprovar, e só então o vídeo. Prompts, anexos, custo e conferência em
+`references/do_clay_ao_video.md`; ler antes de escrever prompt com CLAY e ID. O que voltar se
+confere com `contorno_na_foto` (`comparar_foto.py`): o contorno do PASS_ID por cima do resultado.
 
 ### 7. Cenário realista (opcional) — `scripts/realismo.py`
 
@@ -275,11 +286,14 @@ veio. Mapa: creditar o OpenStreetMap. Tremor de câmera daqui: CC0, sem crédito
 - `references/paleta_semantica.md` — cores exatas por faixa, ordem, colisões, croma real.
 - `references/linguagem_camera.md` — como altura/distância/lente/tilt viram vocabulário
   de prompt (ponte para a tiezzi-sauce).
+- `references/do_clay_ao_video.md` — still, prompt e anexos para o modelo de vídeo, e como
+  conferir o que voltou.
 - `references/reconstrucao.md` — câmera e layout medidos a partir de uma imagem
-  aprovada: o que marcar, as réguas, quanto confiar, o que fazer quando não fecha.
+  aprovada: o que marcar, as réguas, foto frontal, quanto confiar, o que fazer quando não fecha.
 - `references/realismo.md` — cenário que parece foto: camadas de uso com dosagem, pano, modelagem,
   luz, conferência e limites.
-- `references/cena_final.md` — render, tremor, enquadramento, luz depois do render, material.
+- `references/cena_final.md` — render, tremor, enquadramento, luz depois do render, material, e
+  recriar uma foto com forma e textura precisas.
 - `references/virtual_production.md` — lugar real, foto com relevo, USD e Unreal, versões.
 - `references/animacao.md` — rig, peso, mocap, pé travado, ritmo e som.
 - `references/falhas_comuns.md` — sintoma, causa e o que fazer: ID pass, render,

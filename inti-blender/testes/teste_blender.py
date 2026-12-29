@@ -113,6 +113,9 @@ centro = hero.matrix_world @ (sum((Vector(c) for c in hero.bound_box), Vector())
 real = (Vector((0, -11, 6.0)) - centro).length
 assert real > 5 and abs(d["distancia_hero_m"] - real) < 0.01, (d, real)
 assert "em 12 frames" in m, m
+assert "ritmo arranca e para suave" in g["manifesto"](1, "teste"), g["manifesto"](1, "teste")
+assert g["ritmo_camera"](1, "constante") and "ritmo constante" in g["manifesto"](1, "teste"), g["manifesto"](1, "teste")
+assert g["ritmo_camera"](1, "suave") and "ritmo arranca e para suave" in g["manifesto"](1, "teste")
 print("video e manifesto: ok")
 
 # 6b. cena real que falhou: pote visto de cima sobre mesa cinza tem de ler no CLAY
@@ -343,6 +346,15 @@ carro.data.materials.clear()
 carro.data.materials.append(pano)
 r = g["verificar_id"](g["render_still"](1, os.path.join(OUT, "pano"), 1)[1])
 assert r["ok"] and "#00FF00" in r["visiveis"], r
+vazio = np.zeros((200, 300, 3), np.float32); bloco = vazio.copy(); bloco[50:150, 100:200] = (0, 1, 0)
+for nome, a in (("vazio", vazio), ("bloco", bloco)):
+    arq[nome] = os.path.join(OUT, nome + ".png"); g["_gravar"](a, arq[nome])
+sai = os.path.join(OUT, "contorno.png")
+fr = g["contorno_na_foto"](arq["vazio"], arq["bloco"], sai)
+c = np.argwhere(g["_ler"](sai)[..., 2] > .5)
+assert (c.min(0) == (50, 100)).all() and (c.max(0) == (150, 200)).all() and 390 <= len(c) <= 402, (c.min(0), c.max(0), len(c))
+assert abs(fr - len(c) / 60000) < 1e-3 and g["contorno_na_foto"](arq["bloco"], arq["vazio"], sai) == 0
+print("contorno_na_foto cai na borda certa")
 print("comparar_foto acha trama, falta de dobra e cor; tecido e abrigo nao tocam no PASS_ID")
 
 print("TUDO OK")

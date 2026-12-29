@@ -26,7 +26,7 @@ def _hero(cena_objs):
 
 def _estado(cam, frame):
     scn = bpy.context.scene
-    scn.frame_set(frame)
+    scn.frame_set(int(frame), subframe=frame - int(frame))
     mw = cam.matrix_world.copy()
     frente = -(mw.to_3x3().col[2]).normalized()
     return {
@@ -36,6 +36,25 @@ def _estado(cam, frame):
         "pan": math.degrees(math.atan2(frente.x, frente.y)),
         "lente": cam.data.lens,
     }
+
+
+def _ritmo(cam, f0, f1):
+    """Como a camera anda, lido da cena: velocidade no comeco e no fim contra
+    a do meio. E isso que o modelo de video copia do CLAY."""
+    def anda(p, q):
+        a, b = (_estado(cam, f0 + (f1 - f0) * t) for t in (p, q))
+        return ((b["pos"] - a["pos"]).length + a["frente"].angle(b["frente"], 0.0)
+                + abs(b["lente"] / a["lente"] - 1.0))
+    ini, meio, fim = anda(0, .1), anda(.45, .55), anda(.9, 1)
+    if max(ini, meio, fim) < 1e-6:
+        return "irregular"
+    if max(ini, meio, fim) < 1.25 * min(ini, meio, fim):
+        return "constante"
+    if meio >= max(ini, fim) * .99:
+        lento = [ini < .7 * meio, fim < .7 * meio]
+        return {(True, True): "arranca e para suave", (True, False): "arranca suave",
+                (False, True): "para suave"}.get(tuple(lento), "constante")
+    return "irregular"
 
 
 def dados_camera(shot, frame_ini=None, frame_fim=None):
@@ -97,6 +116,7 @@ def dados_camera(shot, frame_ini=None, frame_fim=None):
                   and abs(move["tilt_graus"]) < 0.5
                   and abs(b["lente"] - a["lente"]) < 0.5)
         if not parado:
+            move["ritmo"] = _ritmo(cam, f0, f1)
             dados["move"] = move
     scn.frame_set(atual)
     return dados
@@ -115,7 +135,8 @@ def _texto_move(m, lente_ini):
         partes.append(f'tilt {m["tilt_graus"]:+.1f}°')
     if abs(m["lente_fim_mm"] - lente_ini) >= 0.5:
         partes.append(f'zoom {lente_ini}→{m["lente_fim_mm"]}mm')
-    return f'Move: {", ".join(partes)} em {m["frames"]} frames ({m["fps"]}fps)'
+    return (f'Move: {", ".join(partes)} em {m["frames"]} frames ({m["fps"]}fps), '
+            f'ritmo {m["ritmo"]}')
 
 
 def manifesto(shot, cena="", arquivos_video=True, visiveis=None,

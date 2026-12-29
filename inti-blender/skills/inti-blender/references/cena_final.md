@@ -80,6 +80,24 @@ exportar ou de entregar EXR linear, que não levam o slider. Ler a lista do que 
 - Escala da textura em metros: repetições = tamanho da superfície ÷ tamanho real da textura.
 - Achar o node pelo `type`, não pelo nome: o nome muda com o idioma da interface.
 
+## Recriar uma foto com forma e textura precisas
+
+"Madeira escura, vinil amarelo" dá uma sala parecida. Para dar **aquela** sala, medir e descrever:
+
+- **Forma em números**: módulos, vãos, raio de canto, onde há vivo e costura, que peça passa na
+  frente de qual. Largura irregular se lista uma a uma (painéis: 28,5 / 13 / 31 cm...), porque é a
+  irregularidade que o olho reconhece.
+- **Material em cinco itens**: cor, desenho (direção e escala do veio), relevo, brilho (como o
+  reflexo se deforma) e uso (onde gastou). Faltou um, sai plástico.
+- **Cor da foto não é cor base.** O pixel já vem com luz e grading. Serve de alvo para o render
+  pronto; como `Base Color`, a luz conta duas vezes. Amostrar claro, meio e sombra.
+- **Fechar a forma antes do material.** Volumes com o contorno sobre a foto, formas finais, depois
+  um close de cada material ao lado do mesmo recorte da foto, e só então a luz.
+- **O que não entra**: dizer. Tomada, rodapé, grade de ar e porta aparecem sozinhos.
+- Foto pequena já perdeu o detalhe fino: o material se faz pelo que ele é, não pelo pixel.
+
+Medir: `references/reconstrucao.md`. Comparar depois: `comparar_foto.py`.
+
 ## O que decide se dá para ficar no Blender
 
 | Fica no Blender | Ainda compensa ir para o modelo de vídeo |
